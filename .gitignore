@@ -1,0 +1,13 @@
+.DS_Store
+build/
+DerivedData/
+.build/
+*.xcuserstate
+xcuserdata/
+MsgIQ.xcodeproj/
+test-artifacts/
+*.ipa
+*.xcarchive
+*.p8
+*.mobileprovision
+reference-screenshots/

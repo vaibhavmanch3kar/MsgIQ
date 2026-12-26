@@ -1,0 +1,157 @@
+name: MsgIQ
+options:
+  bundleIdPrefix: com.nirvaish
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    SWIFT_EMIT_LOC_STRINGS: "NO"
+packages:
+  MsgIQCore:
+    path: Packages/MsgIQCore
+targets:
+  MsgIQ:
+    type: application
+    platform: iOS
+    sources:
+      - MsgIQ
+      - Shared
+    dependencies:
+      - package: MsgIQCore
+        product: MsgIQCore
+      - target: MsgIQFilter
+      - target: MsgIQWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nirvaish.msgiq
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: MsgIQ/Info.plist
+      properties:
+        CFBundleDisplayName: MsgIQ
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSupportsIndirectInputEvents: true
+        NSFaceIDUsageDescription: MsgIQ uses Face ID to keep your Finance view and private conversations locked.
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nirvaish.msgiq
+            CFBundleURLSchemes:
+              - msgiq
+    entitlements:
+      path: MsgIQ/MsgIQ.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.nirvaish.msgiq
+  MsgIQFilter:
+    type: app-extension
+    platform: iOS
+    sources:
+      - MsgIQFilter
+      - path: Shared/Shared.swift
+    dependencies:
+      - package: MsgIQCore
+        product: MsgIQCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nirvaish.msgiq.filter
+    info:
+      path: MsgIQFilter/Info.plist
+      properties:
+        CFBundleDisplayName: MsgIQ Filter
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.identitylookup.message-filter
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MessageFilterExtension
+    entitlements:
+      path: MsgIQFilter/MsgIQFilter.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.nirvaish.msgiq
+  MsgIQWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - MsgIQWidgets
+      - Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nirvaish.msgiq.widgets
+    info:
+      path: MsgIQWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: MsgIQ
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: MsgIQWidgets/MsgIQWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.nirvaish.msgiq
+  MsgIQTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MsgIQTests
+      - path: MsgIQFilter/MessageFilterExtension.swift
+      - path: Shared/Shared.swift
+    dependencies:
+      - target: MsgIQ
+      - package: MsgIQCore
+        product: MsgIQCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nirvaish.msgiq.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/MsgIQ.app/MsgIQ
+  MsgIQUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MsgIQUITests
+    dependencies:
+      - target: MsgIQ
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nirvaish.msgiq.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: MsgIQ
+schemes:
+  MsgIQ:
+    build:
+      targets:
+        MsgIQ: all
+        MsgIQFilter: all
+        MsgIQWidgets: all
+        MsgIQTests: [test]
+        MsgIQUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MsgIQTests
+        - MsgIQUITests
+    archive:
+      config: Release
