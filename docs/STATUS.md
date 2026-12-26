@@ -4,7 +4,7 @@ Last updated 26 December 2026.
 
 ## Validation so far
 
-Every build and test below ran on a GitHub-hosted Mac (Xcode 26.6) in an iPhone 17e simulator, except the engine tests, which also run in WSL on the owner's PC. **Nothing has run on a physical iPhone, and no person has used the app.** The app is launched and driven by automated UI tests, and I have looked at the screenshots they take.
+Every build and test below ran on a GitHub-hosted Mac (Xcode 26.6) in iPhone simulators, except the engine tests, which also run in WSL on the owner's PC. **Nothing has run on a physical iPhone, and no person has used the app.** The app is launched and driven by automated UI tests, and I have looked at the screenshots they take.
 
 | Step | Commit | Run | Result |
 |---|---|---|---|
@@ -12,6 +12,12 @@ Every build and test below ran on a GitHub-hosted Mac (Xcode 26.6) in an iPhone 
 | First compile | d3742f9 | 51936623737 | One compile error (an engine type had no public initialiser). The run then hung in the UI-test step and was cancelled |
 | Second compile | 5b79c04 | 51937712094 | Compiled. Engine 63 of 63. Unit tests: 2 of 16 failed (clean-up and sample removal threw: a database query the store cannot run). Large datasets 5 of 5, UI tests 4 of 4, unsigned Release archive made |
 | Fixes | 85dd9fc | 51942024133 | **All green.** Engine 63 of 63; unit tests 16 of 16; datasets of 1,000, 10,000, 20,000, 50,000 and 100,000 messages 5 of 5; UI tests 4 of 4; unsigned Release archive made (3.4 MB app, both extensions inside, privacy manifest present) |
+| Layout runs and audit | b6a8d59 | 51944917012 | **All green.** Layout test passed on iPhone 17, iPhone 17e (small) and iPhone 17 Pro Max (large). Accessibility audit ran on the five main screens: 57 remarks (a report, not a gate). App Store pictures made on the large simulator |
+| Signed, no upload | same | 51952201341 | Never ran: GitHub had no Mac runner and cancelled it after 15 minutes |
+| Signed, no upload | same | 51953983427 | **Green.** First signed build. App, SMS filter and widgets all keep the shared-space entitlement after signing |
+| Upload | same | 51954929979 | Signed, then **refused by App Store Connect**: portrait-only, and Apple wants all four orientations declared for iPad multitasking |
+| Upload | 124630d | 51955486936 | Never ran: no Mac runner |
+| Upload | 124630d | 51957234847 | **Uploaded to TestFlight** as 1.0.0 (5). Tag `testflight-5`. Apple's processing result not checked yet |
 
 Two faults were found by running, not by reading:
 
@@ -24,8 +30,11 @@ Two faults were found by running, not by reading:
 | Engine tests (classification, OTP, finance, reminders, fraud, importers) | Passed, on the Mac runner and in WSL |
 | Database, backup and SMS-filter decision tests | Passed in a simulator |
 | 1,000 to 100,000 made-up messages imported | Passed in a simulator; timings in `docs/PERFORMANCE.md` |
-| UI tests driving the app in a simulator | Passed on one iPhone size |
-| Small and large iPhone layouts, accessibility audit | **Not done** |
+| UI tests driving the app in a simulator | Passed |
+| Layout test on a standard, a small and a large iPhone | Passed in simulators |
+| Accessibility audit | Ran; 57 remarks not yet fixed (KNOWN_ISSUES 13) |
+| Signed build, shared space kept by app, filter and widgets | Yes |
+| Uploaded to TestFlight | Build 1.0.0 (5), 26 December 2026; not yet installed on an iPhone |
 | A person tapping through the app | **Not done** |
 | Physical iPhone | **Not done** |
 | Signed build, TestFlight | **Not done**; needs the owner's Apple details |

@@ -4,6 +4,13 @@
 
 Nothing has been published. No build has been installed on an iPhone.
 
+### Build 5, sent to TestFlight (26 December 2026)
+
+- Layout test on a standard, a small and a large iPhone simulator, and Apple's accessibility audit as a report in the build summary.
+- The build makes the App Store pictures (6.9-inch and 6.1-inch) in one folder.
+- iPad orientations declared; App Store Connect refused the upload without them. The iPhone stays portrait only.
+- App IDs, app group and the App Store Connect record created; first signed build; first upload.
+
 ### First version (26 December 2026)
 - **Engine** (`Packages/MsgIQCore`): sender types, four-way classification with reasons and a confidence figure, OTP reading, payments and balances, thirteen kinds of reminder, offers, deliveries, Fraud Shield with a link check, importers for CSV, JSON, SMS Backup & Restore XML and pasted text, six-language detection, a generator of made-up messages for tests.
 - **App**: onboarding, five tabs (Messages, Reminders, Finance, Protection, Settings), compose through Apple's send sheet, drafts and send-later reminders, Face ID lock for Finance and private conversations, encrypted backup file, menus in six languages.

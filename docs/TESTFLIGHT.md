@@ -1,9 +1,9 @@
 # Getting MsgIQ onto an iPhone through TestFlight
 
 The workflow `.github/workflows/testflight.yml` makes a signed build on a
-GitHub Mac runner and uploads it. It has never run to the end for MsgIQ.
+GitHub Mac runner and uploads it. It first ran to the end on 26 December 2026 (build 5).
 
-## One-time setup (yours to do; these need your Apple account)
+## One-time setup (done on 26 December 2026)
 
 1. **Apple Developer portal, Identifiers.** Register three App IDs:
    `com.nirvaish.msgiq`, `com.nirvaish.msgiq.filter`,
