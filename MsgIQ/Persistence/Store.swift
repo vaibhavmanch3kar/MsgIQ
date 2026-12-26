@@ -560,7 +560,7 @@ actor Store {
         var o = FinanceOverview()
         o.entryCount = entries.count
         o.accounts = FinanceAggregator.accounts(from: entries).sorted { $0.lastActivity > $1.lastActivity }
-        o.months = FinanceAggregator.months(from: entries, calendar: calendar).sorted { ($0.year, $0.month) > ($1.year, $1.month) }
+        o.months = FinanceAggregator.months(from: entries, calendar: calendar).sorted { ($0.year, $0.month) < ($1.year, $1.month) }
         o.recurring = FinanceAggregator.recurring(from: entries, now: now)
         return o
     }

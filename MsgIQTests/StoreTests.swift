@@ -157,6 +157,8 @@ final class StoreTests: XCTestCase {
         XCTAssertGreaterThan(overview.entryCount, 0)
         XCTAssertFalse(overview.accounts.isEmpty)
         XCTAssertFalse(overview.months.isEmpty)
+        let order = overview.months.map { $0.year * 12 + $0.month }
+        XCTAssertEqual(order, order.sorted(), "months run oldest to newest, so the screen shows the latest one")
         let csv = try await store.ledgerCSV(timeZone: .current)
         let lines = csv.components(separatedBy: "\r\n").filter { !$0.isEmpty }
         XCTAssertGreaterThan(lines.count, 1, "A header line plus at least one payment")
