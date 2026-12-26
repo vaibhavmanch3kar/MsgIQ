@@ -44,6 +44,12 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: true
         UIApplicationSupportsIndirectInputEvents: true
         NSFaceIDUsageDescription: MsgIQ uses Face ID to keep your Finance view and private conversations locked.
         NSSupportsLiveActivities: true
