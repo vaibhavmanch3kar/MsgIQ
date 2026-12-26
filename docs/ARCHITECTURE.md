@@ -2,18 +2,32 @@
 
 ## Layout
 
-    Packages/MsgIQCore   The engine. Foundation only, no Apple UI or storage.
-                         Builds and tests on macOS and Linux.
-    MsgIQ/               The app (SwiftUI, SwiftData).
-      App/               Entry point, AppModel (state shared by all tabs), App Intents.
-      Data/              SwiftData models, the Store actor, settings.
-      Services/          Backup encryption, Keychain, Face ID, notifications,
-                         Spotlight, Apple Intelligence, carrier bridge.
-      UI/                Screens.
-    MsgIQFilter/         SMS filter extension (IdentityLookup).
-    MsgIQWidgets/        Widgets and the Live Activity.
-    Shared/              Types the app, filter and widgets all compile.
-    project.yml          XcodeGen definition; the .xcodeproj is generated.
+    Packages/MsgIQCore     Domain. Every rule the app applies to a message, as pure
+                           functions on values. Foundation only: no UI, no storage,
+                           nothing Apple-only. Builds and tests on macOS and Linux.
+    MsgIQ/                 The app.
+      App/                 Entry point, AppModel (state shared by all tabs), App Intents.
+      Persistence/         SwiftData models, the Store actor, settings.
+      Services/            Backup encryption, Keychain, Face ID, notifications,
+                           Spotlight, Apple Intelligence, carrier bridge.
+      DesignSystem/        Colours, cards, buttons, shared small views, the string table.
+      Onboarding/          First-run pages and the import screen.
+      Messages/            Inbox, conversation, compose.
+      Reminders/           Reminders, deliveries, offers.
+      Finance/             Accounts, spending, export.
+      Protection/          Fraud Shield, filter setup, blocked senders.
+      Settings/            Every settings screen.
+    MsgIQFilter/           SMS filter extension (IdentityLookup).
+    MsgIQWidgets/          Widgets and the Live Activity.
+    Shared/                Types the app, filter and widgets all compile.
+    MsgIQTests/            Unit tests that need the simulator (database, backup, filter).
+    MsgIQUITests/          UI tests that launch the app and use it.
+    docs/                  Brief, status, test results and release documents.
+    project.yml            XcodeGen definition; the .xcodeproj is generated, not committed.
+
+New behaviour starts in `Packages/MsgIQCore` with a test, then gets a screen.
+Views never write to the database directly: bulk work goes through `Store`,
+small edits through the `DB` helpers.
 
 iOS 18.0 is the deployment target (Tab API, SwiftData indexes, Translation).
 Liquid Glass, Foundation Models and TelephonyMessagingKit are used only behind

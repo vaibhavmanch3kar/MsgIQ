@@ -189,12 +189,17 @@ enum DB {
 
     /// Removes what was derived from the given messages (payments, offers, reminders, deliveries).
     static func deleteDerived(fingerprints: [String], in ctx: ModelContext) throws {
+        // Reminders are matched in memory: the database cannot run "is in this list" on an optional column.
+        let wanted = Set(fingerprints)
+        let auto = try ctx.fetch(FetchDescriptor<ReminderRecord>(predicate: #Predicate { $0.isManual == false }))
+        for reminder in auto {
+            if let source = reminder.sourceFingerprint, wanted.contains(source) { ctx.delete(reminder) }
+        }
         var start = 0
         while start < fingerprints.count {
             let chunk = Array(fingerprints[start..<min(start + 400, fingerprints.count)])
             try ctx.delete(model: LedgerRecord.self, where: #Predicate { chunk.contains($0.fingerprint) })
             try ctx.delete(model: OfferRecord.self, where: #Predicate { chunk.contains($0.fingerprint) })
-            try ctx.delete(model: ReminderRecord.self, where: #Predicate { $0.isManual == false && chunk.contains($0.sourceFingerprint ?? "") })
             try ctx.delete(model: DeliveryRecord.self, where: #Predicate { chunk.contains($0.sourceFingerprint) })
             start += 400
         }
