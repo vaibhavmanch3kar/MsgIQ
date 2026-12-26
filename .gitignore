@@ -43,3 +43,6 @@ reference-screenshots/
 
 # Message exports and backups used for local trials
 *.msgiqbackup
+
+# App Store pictures are made by the build (test-artifacts/app-store-screenshots) and copied here to upload
+AppStoreScreenshots/

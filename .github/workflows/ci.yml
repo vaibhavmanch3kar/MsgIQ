@@ -1,7 +1,8 @@
 name: Build and test
 
-# Builds MsgIQ and runs every test on a GitHub-hosted Mac, in an iPhone
-# simulator. This is how the project gets compiled without owning a Mac.
+# Builds MsgIQ and runs every test on a GitHub-hosted Mac, in iPhone
+# simulators: the full set on a standard iPhone, the layout checks again on a
+# small and a large one, and Apple's accessibility audit as a report. This is how the project gets compiled without owning a Mac.
 # A simulator cannot receive SMS, run the SMS filter for real, or use a
 # carrier entitlement, so nothing here proves those work on a phone.
 
@@ -71,7 +72,7 @@ jobs:
           xcodegen generate
           ls -d MsgIQ.xcodeproj
 
-      - name: Pick an iPhone simulator
+      - name: Pick a standard, a small and a large iPhone simulator
         id: sim
         run: |
           xcrun simctl list devices available -j | python3 -c "
@@ -87,12 +88,22 @@ jobs:
                   break
           if not phones:
               sys.exit('no iPhone simulator found')
-          plain = [d for d in phones if not any(w in d['name'] for w in ('Pro', 'Plus', 'SE', 'mini', '16e', 'Air'))]
-          device = plain[0] if plain else phones[0]
-          print('standard ->', device['name'])
+          def pick(words):
+              for w in words:
+                  for d in phones:
+                      if w in d['name']:
+                          return d
+              return None
+          large = pick(['Pro Max', 'Plus'])
+          small = pick(['iPhone SE', 'mini', '16e', '17e'])
+          plain = [d for d in phones if d not in (large, small)
+                   and not any(w in d['name'] for w in ('Pro', 'Plus', 'SE', 'mini', 'Air'))]
+          standard = plain[0] if plain else next(d for d in phones if d not in (large, small))
           out = open(os.environ['GITHUB_OUTPUT'], 'a')
-          out.write('standard=%s\n' % device['udid'])
-          out.write('standard_name=%s\n' % device['name'])
+          for key, device in (('standard', standard), ('small', small), ('large', large)):
+              print(key, '->', device['name'] if device else 'none')
+              out.write('%s=%s\n' % (key, device['udid'] if device else ''))
+              out.write('%s_name=%s\n' % (key, device['name'] if device else 'none'))
           "
 
       - name: Build the app, the SMS filter, the widgets and the tests
@@ -157,14 +168,56 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIM" \
             -derivedDataPath build/DerivedData \
             -parallel-testing-enabled NO \
-            -only-testing:MsgIQUITests \
-            -resultBundlePath test-artifacts/ui.xcresult \
-            | tee test-artifacts/logs/ui.log | grep -E "Test Case|Executed|error|\*\*|XCTAssert" | tail -200 || STATUS=$?
+            -only-testing:MsgIQUITests/MsgIQUITests \
+            -only-testing:MsgIQUITests/LayoutTests \
+            -only-testing:MsgIQUITests/AccessibilityAuditTests \
+            -resultBundlePath test-artifacts/ui-standard.xcresult \
+            | tee test-artifacts/logs/ui-standard.log | grep -E "Test Case|Executed|error|\*\*|XCTAssert|A11YSUMMARY" | tail -200 || STATUS=$?
           kill -INT "$RECORDER" 2>/dev/null || true
           for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$RECORDER" 2>/dev/null || break; sleep 2; done
           kill -9 "$RECORDER" 2>/dev/null || true
           ls -l test-artifacts/demo || true
           exit $STATUS
+
+      - name: Layout tests on the small iPhone (${{ steps.sim.outputs.small_name }})
+        if: (success() || failure()) && steps.build.outcome == 'success' && steps.sim.outputs.small != ''
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          SIM="${{ steps.sim.outputs.small }}"
+          xcrun simctl boot "$SIM" 2>/dev/null || true
+          xcrun simctl bootstatus "$SIM" -b || true
+          # The clock and battery the App Store pictures should show.
+          xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcodebuild test-without-building \
+            -project MsgIQ.xcodeproj \
+            -scheme MsgIQ \
+            -destination "platform=iOS Simulator,id=$SIM" \
+            -derivedDataPath build/DerivedData \
+            -parallel-testing-enabled NO \
+            -only-testing:MsgIQUITests/LayoutTests \
+            -resultBundlePath test-artifacts/ui-small.xcresult \
+            | tee test-artifacts/logs/ui-small.log | grep -E "Test Case|Executed|error|\*\*|XCTAssert" | tail -100
+
+      - name: Layout tests on the large iPhone (${{ steps.sim.outputs.large_name }})
+        if: (success() || failure()) && steps.build.outcome == 'success' && steps.sim.outputs.large != ''
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          SIM="${{ steps.sim.outputs.large }}"
+          xcrun simctl boot "$SIM" 2>/dev/null || true
+          xcrun simctl bootstatus "$SIM" -b || true
+          # The clock and battery the App Store pictures should show.
+          xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcodebuild test-without-building \
+            -project MsgIQ.xcodeproj \
+            -scheme MsgIQ \
+            -destination "platform=iOS Simulator,id=$SIM" \
+            -derivedDataPath build/DerivedData \
+            -parallel-testing-enabled NO \
+            -only-testing:MsgIQUITests/LayoutTests \
+            -resultBundlePath test-artifacts/ui-large.xcresult \
+            | tee test-artifacts/logs/ui-large.log | grep -E "Test Case|Executed|error|\*\*|XCTAssert" | tail -100
 
       - name: Release archive for a real iPhone (unsigned, so it cannot be installed)
         if: success() || failure()
@@ -213,22 +266,43 @@ jobs:
               if clean != name:
                   os.rename(os.path.join(out, name), os.path.join(out, clean))
           PY
-          if [ -d test-artifacts/ui.xcresult ]; then
-            mkdir -p test-artifacts/screenshots
-            xcrun xcresulttool export attachments --path test-artifacts/ui.xcresult --output-path test-artifacts/screenshots || true
-            python3 rename_attachments.py test-artifacts/screenshots || true
-          fi
+          for kind in standard small large; do
+            if [ -d "test-artifacts/ui-$kind.xcresult" ]; then
+              mkdir -p "test-artifacts/screenshots/$kind"
+              xcrun xcresulttool export attachments --path "test-artifacts/ui-$kind.xcresult" --output-path "test-artifacts/screenshots/$kind" || true
+              python3 rename_attachments.py "test-artifacts/screenshots/$kind" || true
+            fi
+          done
+          # One folder with the pictures for the App Store listing. Apple asks
+          # for the 6.9-inch size; the large simulator makes exactly that.
+          STORE=test-artifacts/app-store-screenshots
+          mkdir -p "$STORE"
+          for kind in large small; do
+            ls test-artifacts/screenshots/$kind/store-*.png >/dev/null 2>&1 || continue
+            case $kind in large) folder="iphone-6.9-inch";; *) folder="iphone-small";; esac
+            mkdir -p "$STORE/$folder"
+            cp test-artifacts/screenshots/$kind/store-*.png "$STORE/$folder/"
+            for f in "$STORE/$folder"/*.png; do
+              echo "STORE|$folder|$(basename "$f")|$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
+            done
+          done > test-artifacts/logs/store.log
+          cat test-artifacts/logs/store.log
           {
-            echo "Device: ${{ steps.sim.outputs.standard_name }}"
+            echo "Devices: standard=${{ steps.sim.outputs.standard_name }}, small=${{ steps.sim.outputs.small_name }}, large=${{ steps.sim.outputs.large_name }}"
             xcodebuild -version | tr '\n' ' '; echo
             echo "== privacy checks: see the first step of the run"
-            for log in engine build unit scale ui; do
+            for log in engine build unit scale ui-standard ui-small ui-large; do
               [ -f "test-artifacts/logs/$log.log" ] || continue
               echo "== $log"
               grep -E "Executed [0-9]+ tests|\*\* (TEST|BUILD)|error:|Test Case .* (failed|skipped)" "test-artifacts/logs/$log.log" | sort -u | tail -60
             done
             echo "== speed (simulator on a build machine, in-memory database)"
             grep -h "^APPBENCH|" test-artifacts/logs/unit.log test-artifacts/logs/scale.log 2>/dev/null | sort -u || true
+            echo "== accessibility audit (a report, not a gate)"
+            grep -h "A11YSUMMARY" test-artifacts/logs/ui-standard.log | sed 's/^.*A11YSUMMARY/A11YSUMMARY/' | sort -u || true
+            grep -h "A11Y|" test-artifacts/logs/ui-standard.log | sed 's/^.*A11Y|/A11Y|/' | sort -u || true
+            echo "== App Store pictures"
+            cat test-artifacts/logs/store.log
             echo "== recording of the UI tests"
             ls -l test-artifacts/demo 2>/dev/null || true
             echo "== release build"
