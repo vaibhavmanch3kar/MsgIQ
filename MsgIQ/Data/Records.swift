@@ -263,15 +263,15 @@ enum Persistence {
     static func makeContainer(inMemory: Bool) -> ModelContainer {
         let config: ModelConfiguration
         if inMemory {
-            config = ModelConfiguration("MsgIQ-memory", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            config = ModelConfiguration("MsgIQ-memory", schema: schema, isStoredInMemoryOnly: true, groupContainer: .none, cloudKitDatabase: .none)
         } else {
-            config = ModelConfiguration("MsgIQ", schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
+            config = ModelConfiguration("MsgIQ", schema: schema, isStoredInMemoryOnly: false, groupContainer: .none, cloudKitDatabase: .none)
         }
         do {
             return try ModelContainer(for: schema, configurations: [config])
         } catch {
             // A database that cannot be opened must not stop the app from starting.
-            let fallback = ModelConfiguration("MsgIQ-fallback", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            let fallback = ModelConfiguration("MsgIQ-fallback", schema: schema, isStoredInMemoryOnly: true, groupContainer: .none, cloudKitDatabase: .none)
             // swiftlint:disable:next force_try
             return try! ModelContainer(for: schema, configurations: [fallback])
         }

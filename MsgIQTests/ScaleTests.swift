@@ -8,7 +8,7 @@ import MsgIQCore
 /// (with xcodebuild: TEST_RUNNER_MSGIQ_BENCH_LARGE=1).
 final class ScaleTests: XCTestCase {
     private func run(_ size: Int) async throws {
-        let config = ModelConfiguration(UUID().uuidString, schema: Persistence.schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let config = ModelConfiguration(UUID().uuidString, schema: Persistence.schema, isStoredInMemoryOnly: true, groupContainer: .none, cloudKitDatabase: .none)
         let container = try ModelContainer(for: Persistence.schema, configurations: [config])
         let store = Store(modelContainer: container)
         let now = Date()

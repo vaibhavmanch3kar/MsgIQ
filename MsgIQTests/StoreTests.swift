@@ -7,7 +7,7 @@ import MsgIQCore
 /// Tests for the app's database layer. Every message here is invented.
 final class StoreTests: XCTestCase {
     private func makeContainer() throws -> ModelContainer {
-        let config = ModelConfiguration(UUID().uuidString, schema: Persistence.schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let config = ModelConfiguration(UUID().uuidString, schema: Persistence.schema, isStoredInMemoryOnly: true, groupContainer: .none, cloudKitDatabase: .none)
         return try ModelContainer(for: Persistence.schema, configurations: [config])
     }
 
