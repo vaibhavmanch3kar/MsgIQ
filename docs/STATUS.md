@@ -1,0 +1,53 @@
+# Status
+
+Last updated 26 December 2026.
+
+## Validation so far
+
+Every build and test below ran on a GitHub-hosted Mac (Xcode 26.6) in an iPhone 17e simulator, except the engine tests, which also run in WSL on the owner's PC. **Nothing has run on a physical iPhone, and no person has used the app.** The app is launched and driven by automated UI tests, and I have looked at the screenshots they take.
+
+| Step | Commit | Run | Result |
+|---|---|---|---|
+| First push | 89112e4, d3742f9 | 51935963854, 51936334539 | Did not start: the account had no Mac minutes left for private repositories. The owner made the repository public |
+| First compile | d3742f9 | 51936623737 | One compile error (an engine type had no public initialiser). The run then hung in the UI-test step and was cancelled |
+| Second compile | 5b79c04 | 51937712094 | Compiled. Engine 63 of 63. Unit tests: 2 of 16 failed (clean-up and sample removal threw: a database query the store cannot run). Large datasets 5 of 5, UI tests 4 of 4, unsigned Release archive made |
+| Fixes | 85dd9fc | 51942024133 | **All green.** Engine 63 of 63; unit tests 16 of 16; datasets of 1,000, 10,000, 20,000, 50,000 and 100,000 messages 5 of 5; UI tests 4 of 4; unsigned Release archive made (3.4 MB app, both extensions inside, privacy manifest present) |
+
+Two faults were found by running, not by reading:
+
+1. Deleting what was derived from messages (used by clean-up rules, sample removal and deleting a conversation) threw an error. Found by two unit tests. Fixed.
+2. Finance opened on the oldest month instead of the latest. Found in the first screenshots. Fixed, and a test now holds the order.
+
+| Check | Result |
+|---|---|
+| Compiles in Xcode, Debug and Release | Yes |
+| Engine tests (classification, OTP, finance, reminders, fraud, importers) | Passed, on the Mac runner and in WSL |
+| Database, backup and SMS-filter decision tests | Passed in a simulator |
+| 1,000 to 100,000 made-up messages imported | Passed in a simulator; timings in `docs/PERFORMANCE.md` |
+| UI tests driving the app in a simulator | Passed on one iPhone size |
+| Small and large iPhone layouts, accessibility audit | **Not done** |
+| A person tapping through the app | **Not done** |
+| Physical iPhone | **Not done** |
+| Signed build, TestFlight | **Not done**; needs the owner's Apple details |
+| Full Carrier Messaging | **Never run**; no entitlement |
+
+## What the tests prove
+
+- The engine's rules, on made-up messages.
+- Import files each message once; conversation totals match; old imports arrive read; moving a conversation keeps its messages; a blocked sender stays out of the inbox; clean-up keeps starred messages; erase removes everything; sample data can be removed without touching other messages.
+- A backup is encrypted, opens with the right passphrase and refuses a wrong one or a changed file.
+- The SMS filter's decision code never hides a one-time code, honours blocks and rules, and maps to Apple's actions. This tests the decision, not iOS calling the extension.
+- The app launches; all five tabs show seeded data; a conversation opens; onboarding ends in the app; the menus switch to Marathi; a reminder can be added by hand.
+
+## What they do not prove
+
+Anything in `docs/DEVICE_TESTING.md`: the filter inside Apple's Messages, notifications, Face ID, widgets, the Live Activity, Siri, Spotlight, Apple's send and translation sheets, Apple Intelligence, MMS, RCS, carrier messaging. Also untested by any automated test: compose, search typing, swipe actions, multi-select, the rule editor, backup from the screen, file import from the screen, the Finance lock.
+
+## What is left
+
+1. Owner: App IDs, app group, App Store Connect record, four repository secrets (`docs/TESTFLIGHT.md`).
+2. First signed build with upload switched off, to check the shared-space entitlement survives signing.
+3. `docs/DEVICE_TESTING.md` on a real iPhone.
+4. UI tests for the untested screens above; layout runs on a small and a large iPhone; the accessibility audit.
+5. Native review of Marathi, Hindi, Gujarati, Tamil and Telugu.
+6. Privacy policy and support pages; trademark check for the name.

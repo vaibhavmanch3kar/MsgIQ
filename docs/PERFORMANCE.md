@@ -20,18 +20,29 @@ OTP code, amount, reminder kind, scam flag; no false scam flags). That shows
 the engine and the generator agree with each other. It is not a measure of
 accuracy on real messages, which has not been measured.
 
-## App with its database (not yet measured)
+## App with its database (simulator)
 
-`MsgIQTests/ScaleTests.swift` imports 1,000, 10,000, 20,000, 50,000 and
-100,000 generated messages into an in-memory SwiftData store in a simulator
-and times import, counts, the first inbox page, a text search, the finance
-summary and a 2,000-message duplicate check. Each run prints an `APPBENCH|`
-line that CI collects into `summary.txt`.
+Run 51942024133, iPhone 17e simulator on a GitHub build machine, in-memory
+SwiftData store. Seconds.
 
-Those tests have not run yet (see TEST_RESULTS.md), so there are no app
-figures. When they do run, they will be simulator figures on a build machine
-with an in-memory database: faster storage than a phone, and a different
-processor. Real numbers need an iPhone.
+| Messages | Import | Per second | Counts | First inbox page | Text search | Finance summary | 2,000 duplicates refused | Conversations |
+|---|---|---|---|---|---|---|---|---|
+| 1,000 | 1.08 | 927 | 0.004 | 0.001 | 0.006 | 0.015 | 0.50 | 173 |
+| 10,000 | 11.36 | 880 | 0.044 | 0.001 | 0.012 | 0.130 | 1.05 | 1,543 |
+| 20,000 | 45.24 | 442 | 0.201 | 0.002 | 0.021 | 0.423 | 1.53 | 3,092 |
+| 50,000 | 79.20 | 631 | 0.535 | 0.003 | 0.013 | 0.825 | 1.18 | 7,589 |
+| 100,000 | 152.37 | 656 | 1.178 | 0.001 | 0.013 | 1.990 | 1.41 | 14,609 |
+
+Read these with care:
+
+- A simulator on a shared build machine is not an iPhone, and an in-memory
+  store is faster than a phone's storage. No claim about speed on a phone can
+  be made from them.
+- They move between runs. The same 1,000-message import took 1.08 s and 2.36 s
+  in one run, and the previous run imported 20,000 in 33.9 s against 45.2 s here.
+- Text search stops at 200 matches, so its time says little about a rare word.
+- The Finance summary reads every payment and reached 2 s at 100,000 messages.
+  On a phone that will be noticeable.
 
 ## Design choices made for scale
 

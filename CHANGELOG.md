@@ -12,4 +12,6 @@ Nothing has been published. No build has been installed on an iPhone.
 - **Siri and Shortcuts**: add a message, check a message, upcoming reminders, this month's spending.
 - **Build**: GitHub Actions workflows for build and test, and for a signed TestFlight build. The build fails if networking code, a write inside the SMS filter, or the carrier messaging entitlement appears.
 
+- Fixed before any release: clean-up rules and sample removal failed on a database query; Finance opened on the oldest month.
+
 See `docs/STATUS.md` for what has compiled and which tests have run.

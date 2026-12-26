@@ -13,5 +13,7 @@ Last updated 26 December 2026. The ones that matter most first.
 9. The backup file is protected only by its passphrase. A short passphrase can be guessed by someone who has the file.
 10. There is no automatic iCloud sync; a backup file can be saved to iCloud Drive by hand.
 11. The app icon was drawn by a script, not by a designer.
-12. The TestFlight workflow has never run to the end for this app.
-13. Only 20 of the 40 reference screenshots, and no earlier written specification, were received. Screens that appear only in the missing material are not covered.
+12. Finance "Spent" is spending minus refunds, while the category list shows spending before refunds, so the two can differ. A refund is not shown under "Received".
+13. Only one iPhone size has been through the UI tests; there is no accessibility audit yet. Compose, search, swipe actions, multi-select, the rule editor, backup and file import have compiled but no test or person has used them.
+14. The TestFlight workflow has never run to the end for this app.
+15. Only 20 of the 40 reference screenshots, and no earlier written specification, were received. Screens that appear only in the missing material are not covered.
