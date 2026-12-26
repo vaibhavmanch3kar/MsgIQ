@@ -1,13 +1,45 @@
-.DS_Store
+# Xcode
 build/
 DerivedData/
-.build/
 *.xcuserstate
 xcuserdata/
-MsgIQ.xcodeproj/
+*.xcresult
 test-artifacts/
+
+# The Xcode project is made from project.yml by XcodeGen, never edited by hand
+MsgIQ.xcodeproj/
+# XcodeGen writes these from project.yml
+MsgIQ/Info.plist
+MsgIQ/MsgIQ.entitlements
+MsgIQFilter/Info.plist
+MsgIQFilter/MsgIQFilter.entitlements
+MsgIQWidgets/Info.plist
+MsgIQWidgets/MsgIQWidgets.entitlements
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Secrets and signing material must never be committed
+*.p12
+*.p8
+AuthKey_*
+*.cer
+*.pem
+*.key
+*.mobileprovision
+*.env
+.env*
+ExportOptions.plist
 *.ipa
 *.xcarchive
-*.p8
-*.mobileprovision
+*.xcarchive.zip
+
+# Reference screenshots show a real person's messages and stay off the repository
 reference-screenshots/
+
+# Message exports and backups used for local trials
+*.msgiqbackup

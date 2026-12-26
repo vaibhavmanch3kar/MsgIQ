@@ -29,6 +29,7 @@ targets:
         product: MsgIQCore
       - target: MsgIQFilter
       - target: MsgIQWidgets
+      - sdk: AppIntents.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nirvaish.msgiq

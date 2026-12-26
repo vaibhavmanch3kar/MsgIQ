@@ -134,6 +134,23 @@ public struct TransactionInfo: Codable, Equatable, Sendable {
     public var category: ExpenseCategory
     public var mentionsMandate: Bool
 
+    public init(kind: TransactionKind, amount: Paise, instrument: Instrument, isUPI: Bool, institution: String,
+                accountMask: String? = nil, counterparty: String? = nil, balance: Paise? = nil, availableLimit: Paise? = nil,
+                reference: String? = nil, category: ExpenseCategory, mentionsMandate: Bool) {
+        self.kind = kind
+        self.amount = amount
+        self.instrument = instrument
+        self.isUPI = isUPI
+        self.institution = institution
+        self.accountMask = accountMask
+        self.counterparty = counterparty
+        self.balance = balance
+        self.availableLimit = availableLimit
+        self.reference = reference
+        self.category = category
+        self.mentionsMandate = mentionsMandate
+    }
+
     /// Stable identity for the account this entry belongs to.
     public var accountKey: String {
         "\(institution.uppercased())|\(instrument == .creditCard ? "CC" : instrument == .wallet ? "W" : "A")|\(accountMask ?? "-")"
