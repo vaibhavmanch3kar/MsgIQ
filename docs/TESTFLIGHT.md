@@ -1,7 +1,7 @@
 # Getting MsgIQ onto an iPhone through TestFlight
 
 The workflow `.github/workflows/testflight.yml` makes a signed build on a
-GitHub Mac runner and uploads it. It first ran to the end on 26 December 2026 (build 5).
+GitHub Mac runner and uploads it. The first build Apple accepted was 1.0.0 (9) on 27 December 2026; build 5 uploaded but was rejected in processing. Check the build status in App Store Connect, not only the upload.
 
 ## One-time setup (done on 26 December 2026)
 

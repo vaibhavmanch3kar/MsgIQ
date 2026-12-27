@@ -4,7 +4,14 @@
 
 Nothing has been published. No build has been installed on an iPhone.
 
-### Build 5, sent to TestFlight (26 December 2026)
+### Build 9, in TestFlight (27 December 2026)
+
+- Text and symbol colours adapt to light and dark for a contrast of at least 4.5 to 1; stronger grey for secondary text, section headings and footers.
+- Finance tiles and reminder rows wrap instead of clipping; the tiles stack at the largest text sizes.
+- The Check buttons in Protection stay enabled.
+- Siri shortcut description no longer says "iPhone" (Apple rejected build 5 for it).
+
+### Build 5, rejected by Apple after upload (26 December 2026)
 
 - Layout test on a standard, a small and a large iPhone simulator, and Apple's accessibility audit as a report in the build summary.
 - The build makes the App Store pictures (6.9-inch and 6.1-inch) in one folder.

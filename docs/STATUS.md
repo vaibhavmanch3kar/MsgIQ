@@ -1,6 +1,6 @@
 # Status
 
-Last updated 26 December 2026.
+Last updated 27 December 2026.
 
 ## Validation so far
 
@@ -17,7 +17,10 @@ Every build and test below ran on a GitHub-hosted Mac (Xcode 26.6) in iPhone sim
 | Signed, no upload | same | 51953983427 | **Green.** First signed build. App, SMS filter and widgets all keep the shared-space entitlement after signing |
 | Upload | same | 51954929979 | Signed, then **refused by App Store Connect**: portrait-only, and Apple wants all four orientations declared for iPad multitasking |
 | Upload | 124630d | 51955486936 | Never ran: no Mac runner |
-| Upload | 124630d | 51957234847 | **Uploaded to TestFlight** as 1.0.0 (5). Tag `testflight-5`. Apple's processing result not checked yet |
+| Upload | 124630d | 51957234847 | Uploaded as 1.0.0 (5), then **rejected by Apple during processing**: error 90626, a Siri shortcut description contained the word "iPhone". Tag `testflight-5` |
+| Accessibility changes | 41392c9 | 52031795582 | Audit remarks down from 57 to 22. Everything passed except the large-iPhone layout step, where the test never started before the 20-minute limit (the simulator, not the app) |
+| Upload | 0f03729 | 52032169093, 52033845919, 52035576794 | Never ran: no Mac runner, three times |
+| Upload | 0f03729 | 52037286744 | **Build 1.0.0 (9) accepted by TestFlight** (status Complete, in the internal group "Owner"). Tag `testflight-9` |
 
 Two faults were found by running, not by reading:
 
@@ -32,9 +35,9 @@ Two faults were found by running, not by reading:
 | 1,000 to 100,000 made-up messages imported | Passed in a simulator; timings in `docs/PERFORMANCE.md` |
 | UI tests driving the app in a simulator | Passed |
 | Layout test on a standard, a small and a large iPhone | Passed in simulators |
-| Accessibility audit | Ran; 57 remarks not yet fixed (KNOWN_ISSUES 13) |
+| Accessibility audit | Ran; 22 remarks left of 57 (KNOWN_ISSUES 13) |
 | Signed build, shared space kept by app, filter and widgets | Yes |
-| Uploaded to TestFlight | Build 1.0.0 (5), 26 December 2026; not yet installed on an iPhone |
+| In TestFlight | Build 1.0.0 (9), 27 December 2026, accepted by Apple; not yet installed on an iPhone |
 | A person tapping through the app | **Not done** |
 | Physical iPhone | **Not done** |
 | Signed build, TestFlight | **Not done**; needs the owner's Apple details |
