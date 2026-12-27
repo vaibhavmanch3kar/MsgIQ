@@ -302,7 +302,7 @@ struct ThreadList: View {
             EmptyState(symbol: "lock.fill", title: "No private conversations", message: "Touch and hold a conversation and choose Make private to keep it behind Face ID.")
         default:
             EmptyState(symbol: "tray.fill", title: L("No messages yet"),
-                       message: "Paste a message, import a file or share one from Apple's Messages app.",
+                       message: "Copy a text in Apple's Messages and paste it here, or import a file.",
                        actionTitle: L("Import messages"), action: onImport)
         }
     }

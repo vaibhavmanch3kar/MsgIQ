@@ -153,7 +153,7 @@ struct OnboardingView: View {
 
             Text("What MsgIQ does here").font(.headline).padding(.top, 4)
             Bullet(symbol: "line.3.horizontal.decrease.circle.fill", tint: Theme.accent, title: "Sorts unknown senders in Messages", text: "Its SMS filter files texts from senders outside your contacts into Transactions, Promotions and Junk inside Apple's Messages app.")
-            Bullet(symbol: "square.and.arrow.down.fill", tint: Theme.mint, title: "Organises what you bring in", text: "Paste a message, share one from Messages, or import a file. MsgIQ then sorts it, finds bills and payments, and checks it for scams.")
+            Bullet(symbol: "square.and.arrow.down.fill", tint: Theme.mint, title: "Organises what you bring in", text: "Copy a text in Messages and paste it here, or import a file. MsgIQ then sorts it, finds bills and payments, and checks it for scams.")
             Bullet(symbol: "paperplane.fill", tint: Theme.violet, title: "Sends with your approval", text: "Writing a message opens Apple's send sheet. You press Send.")
             if CarrierBridge.frameworkPresent && model.mode != .fullCarrier {
                 Text("Apple allows a full replacement messaging app only for Apple accounts and devices in the European Union, and only for apps Apple has approved for it. MsgIQ switches to that mode by itself if this iPhone ever offers it.")
