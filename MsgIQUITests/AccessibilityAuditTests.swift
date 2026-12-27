@@ -49,15 +49,15 @@ final class AccessibilityAuditTests: XCTestCase {
     /// A tap sent straight after an audit can be lost, so it is sent again if
     /// the tab did not change.
     private func openTab(_ name: String, shows element: XCUIElement) {
-        let button = app.tabBars.buttons[name]
-        XCTAssertTrue(button.waitForExistence(timeout: 15), "Tab \(name)")
+        let button = app.waitForTabButton(name, timeout: 15)
+        XCTAssertTrue(button.exists, "Tab \(name)")
         button.tap()
         if !element.waitForExistence(timeout: 8) { button.tap() }
         XCTAssertTrue(element.waitForExistence(timeout: 20), "\(name) opened")
     }
 
     func testAuditReportForTheMainScreens() {
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.waitForTabs(timeout: 30))
         let transactions = app.buttons["chip-Transactions"]
         XCTAssertTrue(transactions.waitForExistence(timeout: 20))
         transactions.tap()

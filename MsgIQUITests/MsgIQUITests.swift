@@ -23,14 +23,14 @@ final class MsgIQUITests: XCTestCase {
     }
 
     private func openTab(_ app: XCUIApplication, _ name: String) {
-        let button = app.tabBars.buttons[name]
-        XCTAssertTrue(button.waitForExistence(timeout: 15), "Tab \(name)")
+        let button = app.waitForTabButton(name, timeout: 15)
+        XCTAssertTrue(button.exists, "Tab \(name)")
         button.tap()
     }
 
     func testFiveTabsWithSeededMessages() {
         let app = launch(["-uiTestSeed", "300"])
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.waitForTabs(timeout: 30))
 
         // Messages: the seeded import must produce conversations.
         let transactions = app.buttons["chip-Transactions"]
@@ -102,13 +102,13 @@ final class MsgIQUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["ready-title"].waitForExistence(timeout: 90), "The made-up messages are sorted and the last page appears")
         shot(app, "24-onboarding-ready")
         next.tap()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.waitForTabs(timeout: 20))
     }
 
     func testMarathiMenus() {
         let app = launch(["-uiTestLanguage", "mr"])
-        XCTAssertTrue(app.tabBars.buttons["संदेश"].waitForExistence(timeout: 30), "The Messages tab is labelled in Marathi")
-        XCTAssertTrue(app.tabBars.buttons["स्मरणपत्रे"].exists)
+        XCTAssertTrue(app.waitForTabButton("संदेश", timeout: 30).exists, "The Messages tab is labelled in Marathi")
+        XCTAssertTrue(app.tabButton("स्मरणपत्रे").exists)
         shot(app, "30-marathi")
     }
 

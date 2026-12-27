@@ -39,15 +39,15 @@ final class LayoutTests: XCTestCase {
     }
 
     private func openTab(_ name: String) {
-        let button = app.tabBars.buttons[name]
+        let button = app.tabButton(name)
         assertUsable(button, "Tab \(name)")
         button.tap()
     }
 
     func testEveryTabFitsTheScreen() {
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.waitForTabs(timeout: 30))
         for name in ["Messages", "Reminders", "Finance", "Protection", "Settings"] {
-            assertUsable(app.tabBars.buttons[name], "Tab \(name)")
+            assertUsable(app.tabButton(name), "Tab \(name)")
         }
 
         // Messages
