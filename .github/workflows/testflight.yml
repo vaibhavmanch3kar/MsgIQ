@@ -113,10 +113,15 @@ jobs:
           </dict>
           </plist>
           PLIST
+          # The app alone also carries Default Carrier Messaging App.
+          sed 's|</dict>|  <key>com.apple.developer.carrier-messaging-app</key>\
+            <true/>\
+          </dict>|' group.entitlements > app.entitlements
+          plutil -lint app.entitlements
           for ext in "$APP"/PlugIns/*.appex; do
             codesign --force --sign - --entitlements group.entitlements "$ext"
           done
-          codesign --force --sign - --entitlements group.entitlements "$APP"
+          codesign --force --sign - --entitlements app.entitlements "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -c "group.com.nirvaish.msgiq" || true
 
       - name: Sign it for the App Store and, if asked, send it to TestFlight
@@ -161,7 +166,18 @@ jobs:
               echo "::error::$(basename "$item") lost its shared-space entitlement"
             fi
           done
-          rm -rf unpacked
+          codesign -d --entitlements - unpacked/Payload/MsgIQ.app 2>/dev/null > app-signed.txt || true
+          if grep -q "carrier-messaging-app" app-signed.txt; then
+            echo "SIGNED|MsgIQ.app|carrier messaging present"
+          else
+            echo "::error::MsgIQ.app was signed without the carrier messaging entitlement"
+            exit 1
+          fi
+          if codesign -d --entitlements - unpacked/Payload/MsgIQ.app/PlugIns/*.appex 2>/dev/null | grep -q "carrier-messaging-app"; then
+            echo "::error::An extension carries the carrier messaging entitlement"
+            exit 1
+          fi
+          rm -rf unpacked app-signed.txt
 
       - name: Delete the key
         if: always()
