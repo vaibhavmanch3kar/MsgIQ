@@ -64,6 +64,10 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.nirvaish.msgiq
+        # Default Carrier Messaging App, enabled on the app identifier on
+        # 27 December 2026. Apple only offers the choice to people with an EU
+        # account on a device in the EU; elsewhere it changes nothing.
+        com.apple.developer.carrier-messaging-app: true
   MsgIQFilter:
     type: app-extension
     platform: iOS
