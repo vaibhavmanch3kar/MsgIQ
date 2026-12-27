@@ -42,7 +42,7 @@ struct SettingsHome: View {
                     Button { openDefaultAppsSettings() } label: { Label("Default messaging app", systemImage: "message.badge") }
                         .accessibilityIdentifier("default-app-row")
                 } footer: {
-                    Text("Opens the Default Apps page in the Settings app. Apple decides which apps appear there: MsgIQ is offered for carrier messages only to people with an EU account on a device in the EU.")
+                    Text("Opens the Default Apps page in the Settings app. Choosing MsgIQ under Messaging makes \"send a message\" links open a new message here. Incoming texts still arrive in Apple's Messages: Apple passes them to another app only for people with an EU account on a device in the EU.")
                 }
                 Section {
                     NavigationLink { PrivacySettings() } label: { Label("Privacy and security", systemImage: "lock.shield") }

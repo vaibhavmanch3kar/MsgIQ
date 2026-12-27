@@ -62,6 +62,18 @@ struct RootView: View {
         }
         .onContinueUserActivity(CSSearchableItemActionType) { _ in model.tab = .reminders }
         .onOpenURL { url in
+            // iOS sends "im:NUMBER" or "sms:NUMBER" to the default messaging
+            // app. Open a new message to that number; nothing is sent until
+            // the user presses Send.
+            if let scheme = url.scheme?.lowercased(), scheme == "im" || scheme == "sms" {
+                var target = url.absoluteString
+                if let colon = target.firstIndex(of: ":") { target = String(target[target.index(after: colon)...]) }
+                if let query = target.firstIndex(of: "?") { target = String(target[..<query]) }
+                target = target.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                model.tab = .messages
+                model.compose = ComposeSeed(recipients: target.removingPercentEncoding ?? target)
+                return
+            }
             switch url.host {
             case "reminders": model.tab = .reminders
             case "finance": model.tab = .finance

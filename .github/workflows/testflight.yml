@@ -116,6 +116,8 @@ jobs:
           # The app alone also carries Default Carrier Messaging App.
           sed 's|</dict>|  <key>com.apple.developer.carrier-messaging-app</key>\
             <true/>\
+            <key>com.apple.developer.messaging-app</key>\
+            <true/>\
           </dict>|' group.entitlements > app.entitlements
           plutil -lint app.entitlements
           for ext in "$APP"/PlugIns/*.appex; do
@@ -167,10 +169,10 @@ jobs:
             fi
           done
           codesign -d --entitlements - unpacked/Payload/MsgIQ.app 2>/dev/null > app-signed.txt || true
-          if grep -q "carrier-messaging-app" app-signed.txt; then
-            echo "SIGNED|MsgIQ.app|carrier messaging present"
+          if grep -q "carrier-messaging-app" app-signed.txt && grep -q "developer.messaging-app" app-signed.txt; then
+            echo "SIGNED|MsgIQ.app|carrier messaging and default messaging present"
           else
-            echo "::error::MsgIQ.app was signed without the carrier messaging entitlement"
+            echo "::error::MsgIQ.app was signed without the carrier messaging or default messaging entitlement"
             exit 1
           fi
           if codesign -d --entitlements - unpacked/Payload/MsgIQ.app/PlugIns/*.appex 2>/dev/null | grep -q "carrier-messaging-app"; then

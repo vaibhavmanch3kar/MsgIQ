@@ -59,6 +59,8 @@ targets:
           - CFBundleURLName: com.nirvaish.msgiq
             CFBundleURLSchemes:
               - msgiq
+              # "im" is what iOS hands to the default messaging app.
+              - im
     entitlements:
       path: MsgIQ/MsgIQ.entitlements
       properties:
@@ -68,6 +70,9 @@ targets:
         # 27 December 2026. Apple only offers the choice to people with an EU
         # account on a device in the EU; elsewhere it changes nothing.
         com.apple.developer.carrier-messaging-app: true
+        # Default Messaging App (iOS 18.2 and later): lets people choose MsgIQ
+        # for "send a message" links. It does not bring incoming texts in.
+        com.apple.developer.messaging-app: true
   MsgIQFilter:
     type: app-extension
     platform: iOS
