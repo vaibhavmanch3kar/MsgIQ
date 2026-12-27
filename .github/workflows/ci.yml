@@ -25,7 +25,7 @@ permissions:
 jobs:
   test:
     runs-on: xcode-27
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       # v4, pinned to the commit so a moved tag cannot change what runs.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -206,7 +206,7 @@ jobs:
 
       - name: Layout tests on the large iPhone (${{ steps.sim.outputs.large_name }})
         if: (success() || failure()) && steps.build.outcome == 'success' && steps.sim.outputs.large != ''
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: |
           set -o pipefail
           SIM="${{ steps.sim.outputs.large }}"

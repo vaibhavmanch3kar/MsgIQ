@@ -108,7 +108,11 @@ final class AppModel: ObservableObject {
         importActive = false
         importFraction = nil
         lastImport = summary
-        await refreshDerived()
+        // Widgets, notifications and search catch up on their own. The caller
+        // must not wait for them: a slow system service would otherwise leave
+        // the import screen stuck after the messages are already saved.
+        dataVersion += 1
+        Task { await refreshDerived() }
         return summary
     }
 
@@ -158,10 +162,12 @@ final class AppModel: ObservableObject {
             WidgetCenter.shared.reloadAllTimelines()
         }
         if let upcoming = try? await store.upcomingReminders(now: now, limit: 60) {
-            await Notifier.reschedule(upcoming, leadMinutes: settings.reminderLeadMinutes, enabled: settings.notifyReminders, now: now)
+            dataVersion += 1
             if !isUITest { Spotlight.index(upcoming) }
+            await Notifier.reschedule(upcoming, leadMinutes: settings.reminderLeadMinutes, enabled: settings.notifyReminders, now: now)
+        } else {
+            dataVersion += 1
         }
-        dataVersion += 1
     }
 
     func runHousekeeping() async {
@@ -258,7 +264,11 @@ final class AppModel: ObservableObject {
             }
         }
         lastImport = summary
-        await refreshDerived()
+        // Widgets, notifications and search catch up on their own. The caller
+        // must not wait for them: a slow system service would otherwise leave
+        // the import screen stuck after the messages are already saved.
+        dataVersion += 1
+        Task { await refreshDerived() }
         return summary
     }
 
