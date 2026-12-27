@@ -114,7 +114,7 @@ struct ThreadView: View {
         } else {
             Text("This sender does not accept replies.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.subtle)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .background(.bar)
@@ -178,7 +178,7 @@ struct MessageBubble: View {
                     Button { onInsight(message) } label: {
                         Label(message.risk == 3 ? "Likely scam. Tap to see why." : "Be careful. Tap to see why.", systemImage: "exclamationmark.shield.fill")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Theme.onTint)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -188,13 +188,13 @@ struct MessageBubble: View {
                 }
                 Text(message.body)
                     .font(.body)
-                    .foregroundStyle(message.outgoing ? Color.white : Color.primary)
+                    .foregroundStyle(message.outgoing ? Theme.onTint : Color.primary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let code = message.otp {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("One-time code").font(.caption).foregroundStyle(.secondary)
+                            Text("One-time code").font(.caption).foregroundStyle(Theme.subtle)
                             Text(code).font(.title2.weight(.bold).monospaced()).accessibilityLabel(code.map { String($0) }.joined(separator: " "))
                         }
                         Spacer()
@@ -230,7 +230,7 @@ struct MessageBubble: View {
                     }
                     Spacer()
                 }
-                .foregroundStyle(message.outgoing ? Color.white.opacity(0.8) : Color.secondary)
+                .foregroundStyle(message.outgoing ? Theme.onTint.opacity(0.9) : Theme.subtle)
             }
             .padding(12)
             .background(message.outgoing ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)),
@@ -283,7 +283,7 @@ struct MessageInsightView: View {
         let a = analysis
         NavigationStack {
             List {
-                Section("Message") {
+                Section(header: SectionHeaderText("Message")) {
                     Text(message.body).textSelection(.enabled)
                     LabeledContent("From", value: message.sender)
                     LabeledContent("Sender type", value: senderKind(a.sender))
@@ -306,7 +306,7 @@ struct MessageInsightView: View {
                         }
                     } label: { Label("File it somewhere else", systemImage: "folder") }
                 } header: {
-                    Text("Why it is here")
+                    Text("Why it is here").foregroundStyle(Theme.subtle)
                 } footer: {
                     if a.needsReview && !message.userFiled { Text("MsgIQ was not sure about this one. Moving it teaches nothing about other senders unless you choose \"Always file this sender under\" in the conversation menu.") }
                 }
@@ -320,25 +320,25 @@ struct MessageInsightView: View {
                         if let b = t.balance { LabeledContent("Balance reported", value: Amounts.format(b)) }
                         LabeledContent("Category", value: t.category.displayName)
                     } header: {
-                        Text("Payment")
+                        Text("Payment").foregroundStyle(Theme.subtle)
                     } footer: {
-                        Text("Read from this message. It is not a figure from your bank's systems.")
+                        Text("Read from this message. It is not a figure from your bank's systems.").foregroundStyle(Theme.subtle)
                     }
                 }
                 if let r = a.reminder {
-                    Section("Date found") {
+                    Section(header: SectionHeaderText("Date found")) {
                         LabeledContent(r.kind.displayName, value: settings.fullDate(r.due, withTime: r.hasTime))
                         Text(r.title).font(.subheadline)
                     }
                 }
                 if let d = a.delivery {
-                    Section("Delivery") {
+                    Section(header: SectionHeaderText("Delivery")) {
                         LabeledContent("Status", value: d.status.displayName)
                         if let id = d.trackingID { LabeledContent("Tracking number", value: id) }
                     }
                 }
                 if let o = a.offer, let code = o.code {
-                    Section("Offer") { LabeledContent("Code", value: code) }
+                    Section(header: SectionHeaderText("Offer")) { LabeledContent("Code", value: code) }
                 }
             }
             .navigationTitle("About this message")
@@ -366,7 +366,7 @@ struct MessageInsightView: View {
                     Image(systemName: "exclamationmark.shield.fill").foregroundStyle(Theme.color(for: a.fraud.level.rawValue))
                     Text(a.fraud.level.displayName).font(.headline)
                     Spacer()
-                    Text("\(a.fraud.score) / 100").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                    Text("\(a.fraud.score) / 100").font(.subheadline).foregroundStyle(Theme.subtle).monospacedDigit()
                 }
                 ForEach(a.fraud.reasons, id: \.code) { reason in
                     Label(reason.explanation, systemImage: "exclamationmark.circle").font(.subheadline)
@@ -377,7 +377,7 @@ struct MessageInsightView: View {
                         if u.isOfficial {
                             Label("Matches a known official address", systemImage: "checkmark.seal").font(.caption).foregroundStyle(Theme.mint)
                         }
-                        ForEach(u.issues, id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary) }
+                        ForEach(u.issues, id: \.self) { Text($0).font(.caption).foregroundStyle(Theme.subtle) }
                     }
                 }
                 if a.isSuspicious {
@@ -386,9 +386,9 @@ struct MessageInsightView: View {
                     Button { model.setBlocked(senderKey: message.senderKey, blocked: true); dismiss() } label: { Label("Block this sender", systemImage: "hand.raised") }
                 }
             } header: {
-                Text(L("Fraud Shield"))
+                Text(L("Fraud Shield")).foregroundStyle(Theme.subtle)
             } footer: {
-                Text("These are warning signs, not proof. MsgIQ can miss a scam or flag a genuine message. Do not share OTPs, PINs or card details, and do not open links you were not expecting.")
+                Text("These are warning signs, not proof. MsgIQ can miss a scam or flag a genuine message. Do not share OTPs, PINs or card details, and do not open links you were not expecting.").foregroundStyle(Theme.subtle)
             }
         }
     }

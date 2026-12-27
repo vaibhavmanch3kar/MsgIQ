@@ -85,7 +85,7 @@ struct OnboardingView: View {
         VStack(spacing: 18) {
             BrandMark(size: 112).padding(.top, 24)
             Text(L("Welcome to MsgIQ")).font(.largeTitle.weight(.bold)).multilineTextAlignment(.center)
-            Text(L("Smart Messages. Simplified Life.")).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(L("Smart Messages. Simplified Life.")).font(.title3).foregroundStyle(Theme.subtle).multilineTextAlignment(.center)
             VStack(spacing: 12) {
                 Bullet(symbol: "tray.2.fill", tint: Theme.accent, title: "A tidy inbox", text: "Personal, Transactions, Promotions and OTPs each get their own place.")
                 Bullet(symbol: "bell.badge.fill", tint: Theme.amber, title: "Nothing missed", text: "Bills, tickets and appointments become reminders.")
@@ -158,7 +158,7 @@ struct OnboardingView: View {
             if CarrierBridge.frameworkPresent && model.mode != .fullCarrier {
                 Text("Apple allows a full replacement messaging app only for Apple accounts and devices in the European Union, and only for apps Apple has approved for it. MsgIQ switches to that mode by itself if this iPhone ever offers it.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.subtle)
             }
         }
     }
@@ -171,7 +171,7 @@ struct OnboardingView: View {
                 .buttonStyle(SecondaryButtonStyle())
             Text("The filter sees a text only for the moment it takes to sort it. It keeps nothing and sends nothing anywhere, including to MsgIQ itself. Texts from your contacts and iMessages never reach it.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.subtle)
         }
     }
 
@@ -188,7 +188,7 @@ struct OnboardingView: View {
             .disabled(notificationsAsked)
             Text("You can change this at any time in Settings. MsgIQ never sends marketing notifications.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.subtle)
         }
     }
 
@@ -216,7 +216,7 @@ struct OnboardingView: View {
             .accessibilityIdentifier("onboarding-sample")
             Text("Moving from SMS Organizer on Android? Back up there, export the messages as a file (CSV, JSON or the XML made by SMS Backup & Restore), put the file in the Files app on this iPhone and choose it here. Sample messages are invented and can be removed in Settings.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.subtle)
         }
     }
 
@@ -230,7 +230,7 @@ struct OnboardingView: View {
             .accessibilityHidden(true)
             Text(L("You're ready!")).font(.largeTitle.weight(.bold)).accessibilityIdentifier("ready-title")
             if counts.messages > 0 {
-                Text("MsgIQ sorted \(counts.messages) messages.").foregroundStyle(.secondary)
+                Text("MsgIQ sorted \(counts.messages) messages.").foregroundStyle(Theme.subtle)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                     CountTile(value: counts.personal, label: L("Personal"), symbol: Theme.symbol(for: .personal), tint: Theme.color(for: .personal))
                     CountTile(value: counts.transactions, label: L("Transactions"), symbol: Theme.symbol(for: .transaction), tint: Theme.color(for: .transaction))
@@ -242,7 +242,7 @@ struct OnboardingView: View {
             } else {
                 Text("Your inbox is empty for now. Add messages from the Messages tab whenever you like.")
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.subtle)
             }
         }
     }
@@ -266,7 +266,7 @@ private struct Step: View {
     let text: String
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(number)").font(.subheadline.weight(.bold)).frame(width: 26, height: 26).foregroundStyle(.white).background(Theme.accent, in: Circle())
+            Text("\(number)").font(.subheadline.weight(.bold)).frame(width: 26, height: 26).foregroundStyle(Theme.onTint).background(Theme.accent, in: Circle())
             Text(text).font(.subheadline)
         }
         .accessibilityElement(children: .combine)
@@ -295,7 +295,7 @@ private struct PageTitle: View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: symbol).font(.system(size: 40)).foregroundStyle(Theme.brand).accessibilityHidden(true)
             Text(title).font(.title.weight(.bold)).accessibilityAddTraits(.isHeader)
-            Text(text).font(.body).foregroundStyle(.secondary)
+            Text(text).font(.body).foregroundStyle(Theme.subtle)
         }
         .padding(.top, 8)
     }
@@ -311,7 +311,7 @@ struct Bullet: View {
             Image(systemName: symbol).font(.title3).foregroundStyle(tint).frame(width: 34).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.headline)
-                Text(text).font(.subheadline).foregroundStyle(.secondary)
+                Text(text).font(.subheadline).foregroundStyle(Theme.subtle)
             }
             Spacer(minLength: 0)
         }
@@ -328,7 +328,7 @@ struct CountTile: View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: symbol).foregroundStyle(tint)
             Text("\(value)").font(.title2.weight(.bold)).monospacedDigit()
-            Text(label).font(.footnote).foregroundStyle(.secondary)
+            Text(label).font(.footnote).foregroundStyle(Theme.subtle)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -356,7 +356,7 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 if !resultLines.isEmpty {
-                    Section("Done") {
+                    Section(header: SectionHeaderText("Done")) {
                         ForEach(resultLines, id: \.self) { Text($0) }
                     }
                     .accessibilityIdentifier("import-result")
@@ -368,7 +368,7 @@ struct ImportView: View {
                     Section { ProgressView(value: fraction) { Text("Sorting your messages…") } }
                 }
                 if pendingBackup != nil {
-                    Section("This is a MsgIQ backup") {
+                    Section(header: SectionHeaderText("This is a MsgIQ backup")) {
                         SecureField("Backup passphrase", text: $passphrase).textContentType(.password)
                         Button("Restore") { restore() }.disabled(passphrase.count < 8 || busy)
                     }
@@ -389,24 +389,24 @@ struct ImportView: View {
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || busy)
                         .accessibilityIdentifier("import-add")
                 } header: {
-                    Text("Paste one or more messages")
+                    Text("Paste one or more messages").foregroundStyle(Theme.subtle)
                 } footer: {
-                    Text("To paste several, leave a blank line between them. A line starting with \"From:\" names the sender of the message below it.")
+                    Text("To paste several, leave a blank line between them. A line starting with \"From:\" names the sender of the message below it.").foregroundStyle(Theme.subtle)
                 }
                 Section {
                     Button { showFiles = true } label: { Label("Choose a file", systemImage: "doc.badge.plus") }
                         .disabled(busy)
                 } header: {
-                    Text("From a file")
+                    Text("From a file").foregroundStyle(Theme.subtle)
                 } footer: {
-                    Text("CSV, JSON, the XML made by SMS Backup & Restore, plain text, or a MsgIQ backup. The file is read on this iPhone and is not uploaded anywhere.")
+                    Text("CSV, JSON, the XML made by SMS Backup & Restore, plain text, or a MsgIQ backup. The file is read on this iPhone and is not uploaded anywhere.").foregroundStyle(Theme.subtle)
                 }
-                Section("Other ways") {
+                Section(header: SectionHeaderText("Other ways")) {
                     Label("In Apple's Messages, touch and hold a text, tap Copy, then paste it here.", systemImage: "doc.on.clipboard")
                     Label("Ask Siri or Shortcuts: \"Add a message to MsgIQ\".", systemImage: "mic.fill")
                 }
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.subtle)
             }
             .navigationTitle(L("Import messages"))
             .navigationBarTitleDisplayMode(.inline)

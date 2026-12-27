@@ -32,13 +32,13 @@ struct ProtectionHome: View {
                                 .font(.headline)
                             Text("Fraud Shield looks for warning signs in the messages you have added to MsgIQ.")
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.subtle)
                         }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("protection-status")
                 } footer: {
-                    Text("Fraud Shield gives warnings, not guarantees. It can miss a scam and it can flag a genuine message. Never share an OTP, PIN, CVV or password with anyone.")
+                    Text("Fraud Shield gives warnings, not guarantees. It can miss a scam and it can flag a genuine message. Never share an OTP, PIN, CVV or password with anyone.").foregroundStyle(Theme.subtle)
                 }
 
                 Section {
@@ -53,18 +53,18 @@ struct ProtectionHome: View {
                         Task { @MainActor in checkText = strings.joined(separator: "\n") }
                     }
                     Button("Check this message") {
+                        guard !checkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
                         let sender = checkSender.trimmingCharacters(in: .whitespaces)
                         verdict = MessageAnalyzer(context: settings.analysisContext)
                             .analyze(IncomingMessage(sender: sender.isEmpty ? "Unknown" : sender, body: checkText, date: Date(), direction: .incoming))
                         Haptics.tap()
                     }
-                    .disabled(checkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("check-button")
                     if let v = verdict { VerdictView(analysis: v) }
                 } header: {
-                    Text("Check a message")
+                    Text("Check a message").foregroundStyle(Theme.subtle)
                 } footer: {
-                    Text("Checked on this iPhone. The text is not saved and not sent anywhere.")
+                    Text("Checked on this iPhone. The text is not saved and not sent anywhere.").foregroundStyle(Theme.subtle)
                 }
 
                 Section {
@@ -74,9 +74,9 @@ struct ProtectionHome: View {
                         .textInputAutocapitalization(.never)
                         .accessibilityIdentifier("link-text")
                     Button("Check this link") {
+                        guard !linkText.trimmingCharacters(in: .whitespaces).isEmpty else { return }
                         linkFinding = FraudShield.inspect(url: linkText.trimmingCharacters(in: .whitespacesAndNewlines))
                     }
-                    .disabled(linkText.trimmingCharacters(in: .whitespaces).isEmpty)
                     if let f = linkFinding {
                         VStack(alignment: .leading, spacing: 5) {
                             LabeledContent("Website", value: f.registeredDomain.isEmpty ? f.host : f.registeredDomain)
@@ -86,19 +86,19 @@ struct ProtectionHome: View {
                             if f.issues.isEmpty {
                                 Text(f.isOfficial ? "No warning signs in the address." : "No warning signs in the address itself. That alone does not make the site safe.")
                                     .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Theme.subtle)
                             }
                             ForEach(f.issues, id: \.self) { Label($0, systemImage: "exclamationmark.triangle.fill").font(.subheadline).foregroundStyle(Theme.amber) }
                         }
                     }
                 } header: {
-                    Text("Check a link")
+                    Text("Check a link").foregroundStyle(Theme.subtle)
                 } footer: {
-                    Text("MsgIQ reads the address only. It does not open the link or look the site up online.")
+                    Text("MsgIQ reads the address only. It does not open the link or look the site up online.").foregroundStyle(Theme.subtle)
                 }
 
                 if !risky.isEmpty {
-                    Section("Suspicious messages") {
+                    Section(header: SectionHeaderText("Suspicious messages")) {
                         ForEach(risky) { m in
                             NavigationLink { ThreadView(threadKey: m.threadKey) } label: { MessageRow(message: m) }
                         }
@@ -112,7 +112,7 @@ struct ProtectionHome: View {
                             .badge(settings.blockedSenders.count)
                     }
                 } header: {
-                    Text("Controls")
+                    Text("Controls").foregroundStyle(Theme.subtle)
                 }
 
                 Section {
@@ -120,9 +120,9 @@ struct ProtectionHome: View {
                         Button { openDestination(d.url) } label: { Label(d.title, systemImage: d.url.hasPrefix("tel:") ? "phone.fill" : "arrow.up.right.square") }
                     }
                 } header: {
-                    Text("Report a scam (India)")
+                    Text("Report a scam (India)").foregroundStyle(Theme.subtle)
                 } footer: {
-                    Text("These open the Government of India's own services. If money has left your account, call 1930 and your bank straight away.")
+                    Text("These open the Government of India's own services. If money has left your account, call 1930 and your bank straight away.").foregroundStyle(Theme.subtle)
                 }
             }
             .listStyle(.insetGrouped)
@@ -142,21 +142,21 @@ struct VerdictView: View {
                     .foregroundStyle(Theme.color(for: f.level.rawValue))
                 Text(f.level.rawValue == 0 ? "No warning signs found" : f.level.displayName).font(.headline)
                 Spacer()
-                Text("\(f.score) / 100").font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                Text("\(f.score) / 100").font(.subheadline).monospacedDigit().foregroundStyle(Theme.subtle)
             }
             ForEach(f.reasons, id: \.code) { r in
                 Label(r.explanation, systemImage: "exclamationmark.circle").font(.subheadline)
             }
             ForEach(f.urls, id: \.url) { u in
                 ForEach(u.issues, id: \.self) { issue in
-                    Label("\(u.host): \(issue)", systemImage: "link").font(.footnote).foregroundStyle(.secondary)
+                    Label("\(u.host): \(issue)", systemImage: "link").font(.footnote).foregroundStyle(Theme.subtle)
                 }
             }
-            Text("MsgIQ would file this under \(Theme.title(for: analysis.category)).").font(.footnote).foregroundStyle(.secondary)
+            Text("MsgIQ would file this under \(Theme.title(for: analysis.category)).").font(.footnote).foregroundStyle(Theme.subtle)
             if f.level.rawValue == 0 {
                 Text("This does not prove the message is genuine. If it asks for money, a code or personal details, check with the organisation using a number you already trust.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.subtle)
             }
         }
         .accessibilityElement(children: .combine)
@@ -172,11 +172,11 @@ struct FilterSetupView: View {
             Section {
                 Text("MsgIQ includes an SMS filter. Once you switch it on, texts from senders who are not in your contacts are sorted into Transactions, Promotions and Junk inside Apple's Messages app.")
             }
-            Section("Turn it on") {
+            Section(header: SectionHeaderText("Turn it on")) {
                 FilterSteps().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 Button("Open Settings") { openDestination(UIApplication.openSettingsURLString) }
             }
-            Section("What the filter can and cannot do") {
+            Section(header: SectionHeaderText("What the filter can and cannot do")) {
                 Label("It sees a text only while sorting it, and keeps nothing.", systemImage: "eye.slash")
                 Label("It cannot pass the text to MsgIQ or to any server. Apple blocks that, and MsgIQ does not try.", systemImage: "lock")
                 Label("It never sees iMessages or texts from your contacts.", systemImage: "person.crop.circle.badge.checkmark")
@@ -186,7 +186,7 @@ struct FilterSetupView: View {
             Section {
                 Text("Has this been checked? The filter's sorting logic is the same engine tested in MsgIQ's automated tests. Whether iOS calls it correctly can only be confirmed on a real iPhone with a SIM, and that check has not been done yet for this build.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.subtle)
             }
         }
         .navigationTitle("SMS filter")
@@ -219,11 +219,11 @@ struct BlockedSendersView: View {
                     .disabled(adding.trimmingCharacters(in: .whitespaces).count < 3)
                 }
             } footer: {
-                Text("Blocked senders are kept out of your MsgIQ inbox, and the SMS filter marks their texts as junk in Apple's Messages app. To stop calls and texts completely, also block the number in the Phone or Messages app.")
+                Text("Blocked senders are kept out of your MsgIQ inbox, and the SMS filter marks their texts as junk in Apple's Messages app. To stop calls and texts completely, also block the number in the Phone or Messages app.").foregroundStyle(Theme.subtle)
             }
             Section {
                 if settings.blockedSenders.isEmpty {
-                    Text("No blocked senders").foregroundStyle(.secondary)
+                    Text("No blocked senders").foregroundStyle(Theme.subtle)
                 }
                 ForEach(settings.blockedSenders.sorted(), id: \.self) { key in
                     HStack {

@@ -112,15 +112,13 @@ struct FinanceHome: View {
             Section {
                 Label("Estimates worked out from your messages. They are not live balances and may differ from your bank's records.", systemImage: "info.circle")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.subtle)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("finance-disclaimer")
             }
             if let m = current {
-                Section(monthName(m)) {
-                    HStack(spacing: 12) {
-                        MoneyTile(title: "Spent", amount: m.netSpent, tint: Theme.danger, symbol: "arrow.up.right")
-                        MoneyTile(title: "Received", amount: m.received, tint: Theme.mint, symbol: "arrow.down.left")
-                    }
+                Section(header: SectionHeaderText(monthName(m))) {
+                    MoneyTiles(spent: m.netSpent, received: m.received)
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                     let cats = m.byCategory.filter { $0.value > 0 }.sorted { $0.value > $1.value }
                     if !cats.isEmpty {
@@ -136,7 +134,7 @@ struct FinanceHome: View {
                                 Circle().fill(Theme.color(for: item.key)).frame(width: 10, height: 10)
                                 Text(item.key.displayName)
                                 Spacer()
-                                Text(Amounts.format(item.value, showPaise: false)).monospacedDigit().foregroundStyle(.secondary)
+                                Text(Amounts.format(item.value, showPaise: false)).monospacedDigit().foregroundStyle(Theme.subtle)
                             }
                             .font(.subheadline)
                             .accessibilityElement(children: .combine)
@@ -145,7 +143,7 @@ struct FinanceHome: View {
                 }
             }
             if months.count > 1 {
-                Section("Month by month") {
+                Section(header: SectionHeaderText("Month by month")) {
                     Chart(months.suffix(6)) { m in
                         BarMark(x: .value("Month", monthName(m, short: true)), y: .value("Spent", Double(m.netSpent) / 100))
                             .foregroundStyle(Theme.brand)
@@ -161,9 +159,9 @@ struct FinanceHome: View {
                     NavigationLink(value: account) { AccountRow(account: account, showBalance: settings.showBalance) }
                 }
             } header: {
-                Text("Accounts and cards")
+                Text("Accounts and cards").foregroundStyle(Theme.subtle)
             } footer: {
-                Text("Balance powered by SMS. A balance is the last one a message mentioned, on the date shown.")
+                Text("Balance powered by SMS. A balance is the last one a message mentioned, on the date shown.").foregroundStyle(Theme.subtle)
             }
             if !overview.recurring.isEmpty {
                 Section {
@@ -177,14 +175,14 @@ struct FinanceHome: View {
                             }
                             Text("\(r.cadence.rawValue.capitalized), seen \(r.occurrences) times. Next expected around \(settings.fullDate(r.nextExpected, withTime: false)).")
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.subtle)
                         }
                         .accessibilityElement(children: .combine)
                     }
                 } header: {
-                    Text("Repeating payments")
+                    Text("Repeating payments").foregroundStyle(Theme.subtle)
                 } footer: {
-                    Text("Found by spotting the same payee at a regular gap. The next date is a guess.")
+                    Text("Found by spotting the same payee at a regular gap. The next date is a guess.").foregroundStyle(Theme.subtle)
                 }
             }
         }
@@ -195,6 +193,20 @@ struct FinanceHome: View {
 
 
 
+/// Side by side normally; one above the other at the accessibility text sizes.
+struct MoneyTiles: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let spent: Int64
+    let received: Int64
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            MoneyTile(title: "Spent", amount: spent, tint: Theme.danger, symbol: "arrow.up.right")
+            MoneyTile(title: "Received", amount: received, tint: Theme.mint, symbol: "arrow.down.left")
+        }
+    }
+}
+
 struct MoneyTile: View {
     let title: String
     let amount: Int64
@@ -203,7 +215,9 @@ struct MoneyTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: symbol).font(.footnote.weight(.semibold)).foregroundStyle(tint)
-            Text(Amounts.format(amount, showPaise: false)).font(.title3.weight(.bold)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Amounts.format(amount, showPaise: false)).font(.title3.weight(.bold)).monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -232,13 +246,13 @@ struct AccountRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(account.title).font(.body.weight(.medium))
-                Text("\(account.transactionCount) payments, last on \(settings.fullDate(account.lastActivity, withTime: false))").font(.footnote).foregroundStyle(.secondary)
+                Text("\(account.transactionCount) payments, last on \(settings.fullDate(account.lastActivity, withTime: false))").font(.footnote).foregroundStyle(Theme.subtle)
             }
             Spacer(minLength: 4)
             if let balance = account.lastReportedBalance {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(showBalance ? Amounts.format(balance, showPaise: false) : "₹ ••••").font(.subheadline.weight(.semibold)).monospacedDigit()
-                    if let d = account.balanceDate { Text("as of \(settings.listDate(d))").font(.caption2).foregroundStyle(.secondary) }
+                    if let d = account.balanceDate { Text("as of \(settings.listDate(d))").font(.caption2).foregroundStyle(Theme.subtle) }
                 }
             }
         }
@@ -272,9 +286,9 @@ struct AccountDetail: View {
                     LabeledContent("Available limit in a message", value: settings.showBalance ? Amounts.format(limit) : "₹ ••••")
                 }
             } footer: {
-                Text("From messages only. Check your bank's app or statement for the real figure.")
+                Text("From messages only. Check your bank's app or statement for the real figure.").foregroundStyle(Theme.subtle)
             }
-            Section("Payments") {
+            Section(header: SectionHeaderText("Payments")) {
                 ForEach(entries) { e in
                     HStack(spacing: 10) {
                         Image(systemName: e.isMoneyIn ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill")
@@ -282,7 +296,7 @@ struct AccountDetail: View {
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.counterparty ?? (e.isMoneyIn ? "Money in" : "Money out")).font(.subheadline.weight(.medium)).lineLimit(1)
-                            Text(settings.fullDate(e.date)).font(.caption).foregroundStyle(.secondary)
+                            Text(settings.fullDate(e.date)).font(.caption).foregroundStyle(Theme.subtle)
                             Menu {
                                 ForEach(ExpenseCategory.allCases, id: \.self) { c in
                                     Button(c.displayName) {

@@ -4,14 +4,37 @@ import MsgIQCore
 /// MsgIQ's own look: an ink-blue and mint palette with one warm accent for
 /// warnings, glass cards on iOS 26 and soft materials before it.
 enum Theme {
-    static let accent = Color(red: 0.24, green: 0.36, blue: 0.96)
-    static let mint = Color(red: 0.10, green: 0.72, blue: 0.62)
-    static let amber = Color(red: 0.96, green: 0.62, blue: 0.10)
-    static let danger = Color(red: 0.88, green: 0.22, blue: 0.26)
-    static let violet = Color(red: 0.55, green: 0.36, blue: 0.94)
+    /// Colours used for text and symbols change with the appearance so that
+    /// they keep a contrast of at least 4.5 to 1 against the background:
+    /// deeper on light backgrounds, lighter on dark ones.
+    private static func adaptive(_ light: (CGFloat, CGFloat, CGFloat), _ dark: (CGFloat, CGFloat, CGFloat)) -> Color {
+        Color(UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+    }
 
+    static let accent = adaptive((0.20, 0.30, 0.88), (0.58, 0.66, 1.00))
+    static let mint = adaptive((0.00, 0.44, 0.38), (0.30, 0.85, 0.74))
+    static let amber = adaptive((0.62, 0.33, 0.00), (1.00, 0.72, 0.26))
+    static let danger = adaptive((0.78, 0.12, 0.18), (1.00, 0.50, 0.52))
+    static let violet = adaptive((0.44, 0.26, 0.86), (0.76, 0.64, 1.00))
+    static let rose = adaptive((0.74, 0.12, 0.42), (1.00, 0.56, 0.76))
+    static let teal = adaptive((0.00, 0.42, 0.50), (0.36, 0.82, 0.90))
+    static let indigo = adaptive((0.30, 0.25, 0.75), (0.68, 0.66, 1.00))
+    static let orange = adaptive((0.70, 0.30, 0.00), (1.00, 0.64, 0.32))
+
+    /// Grey text that is easier to read than the system's secondary colour.
+    static let subtle = adaptive((0.36, 0.36, 0.39), (0.74, 0.74, 0.77))
+
+    /// Text placed on one of the colours above when it is used as a fill:
+    /// white on the deep light-mode colours, near black on the light dark-mode ones.
+    static let onTint = adaptive((1, 1, 1), (0.05, 0.05, 0.07))
+
+    /// The brand gradient is the same in both appearances and deep enough for white text.
     static var brand: LinearGradient {
-        LinearGradient(colors: [accent, mint], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color(red: 0.20, green: 0.30, blue: 0.88), Color(red: 0.00, green: 0.44, blue: 0.38)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     static func color(for category: MessageCategory) -> Color {
@@ -45,7 +68,7 @@ enum Theme {
         switch risk {
         case 3: return danger
         case 2: return amber
-        default: return .secondary
+        default: return subtle
         }
     }
 
@@ -111,7 +134,7 @@ struct Avatar: View {
     }
 
     private var tint: Color {
-        let palette: [Color] = [Theme.accent, Theme.mint, Theme.violet, Theme.amber, .pink, .teal, .indigo, .orange]
+        let palette: [Color] = [Theme.accent, Theme.mint, Theme.violet, Theme.amber, Theme.rose, Theme.teal, Theme.indigo, Theme.orange]
         var hash = 0
         for scalar in senderKey.unicodeScalars { hash = (hash &* 31 &+ Int(scalar.value)) & 0xFFFF }
         return palette[hash % palette.count]
@@ -139,7 +162,7 @@ struct RiskBadge: View {
                 .font(.caption2.weight(.semibold))
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.onTint)
                 .background(Theme.color(for: risk), in: Capsule())
                 .accessibilityLabel(risk == 3 ? "High scam risk" : "Possible scam")
         }
@@ -164,7 +187,7 @@ struct EmptyState: View {
             }
             .accessibilityHidden(true)
             Text(title).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-            Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(message).font(.subheadline).foregroundStyle(Theme.subtle).multilineTextAlignment(.center)
             if let actionTitle, let action {
                 Button(actionTitle, action: action).buttonStyle(PrimaryButtonStyle()).frame(maxWidth: 280).padding(.top, 4)
             }
@@ -190,17 +213,24 @@ struct Chip: View {
                     .font(.caption2.weight(.bold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(selected ? Color.white.opacity(0.28) : tint.opacity(0.18), in: Capsule())
+                    .background(selected ? Theme.onTint.opacity(0.22) : tint.opacity(0.18), in: Capsule())
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
-        .foregroundStyle(selected ? Color.white : Color.primary)
+        .foregroundStyle(selected ? Theme.onTint : Color.primary)
         .background(selected ? AnyShapeStyle(tint) : AnyShapeStyle(Color(.secondarySystemFill)), in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(count > 0 ? "\(title), \(count) unread" : title)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
+}
+
+/// A section heading in a list, in the stronger grey.
+struct SectionHeaderText: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View { Text(text).foregroundStyle(Theme.subtle) }
 }
 
 struct SectionTitle: View {

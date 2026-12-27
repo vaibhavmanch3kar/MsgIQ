@@ -108,7 +108,7 @@ struct MessagesHome: View {
                 }
                 if !chips.contains(filter) {
                     Button { withAnimation(.snappy) { filter = .category(settings.defaultFolder) } } label: {
-                        Chip(title: filter.title, symbol: "xmark", selected: true, tint: .secondary)
+                        Chip(title: filter.title, symbol: "xmark", selected: true, tint: Theme.subtle)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Closes this list")
@@ -366,14 +366,14 @@ struct ThreadRow: View {
                     if thread.pinRank == 1 { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(Theme.amber).accessibilityLabel("Pinned") }
                     Text(thread.title).font(.body.weight(thread.unread > 0 ? .bold : .medium)).lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(settings.listDate(thread.lastDate)).font(.caption).foregroundStyle(thread.unread > 0 ? Theme.accent : .secondary)
+                    Text(settings.listDate(thread.lastDate)).font(.caption).foregroundStyle(thread.unread > 0 ? Theme.accent : Theme.subtle)
                 }
                 HStack(alignment: .top, spacing: 6) {
-                    Text(thread.lastBody).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    Text(thread.lastBody).font(.subheadline).foregroundStyle(Theme.subtle).lineLimit(2)
                     Spacer(minLength: 4)
                     if thread.unread > 0 {
                         Text("\(thread.unread)").font(.caption2.weight(.bold)).monospacedDigit().padding(.horizontal, 7).padding(.vertical, 3)
-                            .foregroundStyle(.white).background(Theme.accent, in: Capsule())
+                            .foregroundStyle(Theme.onTint).background(Theme.accent, in: Capsule())
                     }
                 }
                 if thread.maxRisk >= 2 { RiskBadge(risk: thread.maxRisk) }
@@ -433,9 +433,9 @@ struct MessageRow: View {
                 Text(message.sender).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if message.isStarred { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Theme.amber).accessibilityLabel("Starred") }
                 Spacer()
-                Text(settings.listDate(message.date)).font(.caption).foregroundStyle(.secondary)
+                Text(settings.listDate(message.date)).font(.caption).foregroundStyle(Theme.subtle)
             }
-            Text(message.body).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
+            Text(message.body).font(.subheadline).foregroundStyle(Theme.subtle).lineLimit(3)
             RiskBadge(risk: message.risk)
         }
         .padding(.vertical, 3)
@@ -491,7 +491,7 @@ struct LockedView: View {
             Spacer()
             Image(systemName: "lock.fill").font(.system(size: 44)).foregroundStyle(Theme.brand).accessibilityHidden(true)
             Text(title).font(.title3.weight(.semibold))
-            Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(message).font(.subheadline).foregroundStyle(Theme.subtle).multilineTextAlignment(.center)
             Button("Unlock with \(Biometrics.kindName)") { Task { await unlock() } }
                 .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: 280)
@@ -526,7 +526,7 @@ struct DraftsView: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(draft.recipients.isEmpty ? "No recipient yet" : draft.recipients).font(.subheadline.weight(.semibold))
-                                    Text(draft.body).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                                    Text(draft.body).font(.subheadline).foregroundStyle(Theme.subtle).lineLimit(2)
                                     if let at = draft.sendAt {
                                         Label("Reminder to send: \(settings.fullDate(at))", systemImage: "clock").font(.caption).foregroundStyle(Theme.accent)
                                     }
@@ -569,7 +569,7 @@ struct SummaryView: View {
                 if working {
                     HStack {
                         ProgressView()
-                        Text("Reading…").foregroundStyle(.secondary)
+                        Text("Reading…").foregroundStyle(Theme.subtle)
                     }
                 } else {
                     Section {

@@ -140,7 +140,7 @@ struct ReminderList: View {
         } else {
             List {
                 ForEach(groups, id: \.0) { group in
-                    Section(group.0) {
+                    Section(header: SectionHeaderText(group.0)) {
                         ForEach(group.1) { r in
                             Button { opened = r } label: { ReminderRow(reminder: r) }
                                 .foregroundStyle(.primary)
@@ -191,14 +191,14 @@ struct ReminderRow: View {
         HStack(spacing: 12) {
             Image(systemName: reminder.kindValue.symbol)
                 .font(.title3)
-                .foregroundStyle(reminder.isDone ? Color.secondary : Theme.accent)
+                .foregroundStyle(reminder.isDone ? Theme.subtle : Theme.accent)
                 .frame(width: 40, height: 40)
-                .background((reminder.isDone ? Color.secondary : Theme.accent).opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background((reminder.isDone ? Theme.subtle : Theme.accent).opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(reminder.title).font(.body.weight(.medium)).strikethrough(reminder.isDone).lineLimit(2)
-                if let s = reminder.subtitle, !s.isEmpty { Text(s).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
-                Text(settings.fullDate(reminder.due, withTime: reminder.hasTime)).font(.footnote).foregroundStyle(reminder.due < Date() && !reminder.isDone ? Theme.danger : .secondary)
+                Text(reminder.title).font(.body.weight(.medium)).strikethrough(reminder.isDone).fixedSize(horizontal: false, vertical: true)
+                if let s = reminder.subtitle, !s.isEmpty { Text(s).font(.footnote).foregroundStyle(Theme.subtle).fixedSize(horizontal: false, vertical: true) }
+                Text(settings.fullDate(reminder.due, withTime: reminder.hasTime)).font(.footnote).foregroundStyle(reminder.due < Date() && !reminder.isDone ? Theme.danger : Theme.subtle)
             }
             Spacer(minLength: 4)
             if let amount = reminder.amount { Text(Amounts.format(amount, showPaise: false)).font(.subheadline.weight(.semibold)).monospacedDigit() }
@@ -231,7 +231,7 @@ struct ReminderDetail: View {
                     if let amount = reminder.amount { LabeledContent("Amount", value: Amounts.format(amount)) }
                     if let ref = reminder.reference { LabeledContent("Reference", value: ref) }
                     if let s = reminder.subtitle, !s.isEmpty { Text(s) }
-                    if !reminder.notes.isEmpty { Text(reminder.notes).font(.subheadline).foregroundStyle(.secondary) }
+                    if !reminder.notes.isEmpty { Text(reminder.notes).font(.subheadline).foregroundStyle(Theme.subtle) }
                 }
                 Section {
                     Button { model.setDone(reminder, !reminder.isDone); dismiss() } label: {
@@ -252,11 +252,11 @@ struct ReminderDetail: View {
                             Button { openDestination(link.url) } label: { Label(link.title, systemImage: "arrow.up.right.square") }
                         }
                     } footer: {
-                        Text("These open the organisation's own website in your browser. MsgIQ does not fetch live status itself.")
+                        Text("These open the organisation's own website in your browser. MsgIQ does not fetch live status itself.").foregroundStyle(Theme.subtle)
                     }
                 }
                 if let source {
-                    Section("From this message") { Text(source).font(.subheadline).textSelection(.enabled) }
+                    Section(header: SectionHeaderText("From this message")) { Text(source).font(.subheadline).textSelection(.enabled) }
                 }
                 Section {
                     Button(role: .destructive) {
@@ -374,10 +374,10 @@ struct DeliveryList: View {
                         Text(d.merchant).font(.body.weight(.medium))
                         Spacer()
                         Text(d.statusValue.displayName).font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 3)
-                            .foregroundStyle(.white).background(tint(d.statusValue), in: Capsule())
+                            .foregroundStyle(Theme.onTint).background(tint(d.statusValue), in: Capsule())
                     }
-                    if let e = d.expected, d.statusValue != .delivered { Text("Expected \(settings.fullDate(e, withTime: false))").font(.footnote).foregroundStyle(.secondary) }
-                    Text("Updated \(settings.listDate(d.date))").font(.footnote).foregroundStyle(.secondary)
+                    if let e = d.expected, d.statusValue != .delivered { Text("Expected \(settings.fullDate(e, withTime: false))").font(.footnote).foregroundStyle(Theme.subtle) }
+                    Text("Updated \(settings.listDate(d.date))").font(.footnote).foregroundStyle(Theme.subtle)
                     if let id = d.trackingID {
                         Button {
                             UIPasteboard.general.string = id
@@ -417,7 +417,7 @@ struct OfferList: View {
                         Spacer()
                         if let discount = o.discount { Text(discount.trimmingCharacters(in: .whitespaces)).font(.caption.weight(.semibold)).foregroundStyle(Theme.violet) }
                     }
-                    Text(o.body).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    Text(o.body).font(.footnote).foregroundStyle(Theme.subtle).lineLimit(2)
                     HStack {
                         if let code = o.code {
                             Button {
@@ -427,7 +427,7 @@ struct OfferList: View {
                                 .buttonStyle(.bordered)
                         }
                         Spacer()
-                        if let e = o.expires { Text("Until \(settings.fullDate(e, withTime: false))").font(.caption).foregroundStyle(.secondary) }
+                        if let e = o.expires { Text("Until \(settings.fullDate(e, withTime: false))").font(.caption).foregroundStyle(Theme.subtle) }
                     }
                 }
                 .padding(.vertical, 2)

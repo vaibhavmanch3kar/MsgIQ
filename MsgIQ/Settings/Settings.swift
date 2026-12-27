@@ -18,7 +18,7 @@ struct SettingsHome: View {
                             BrandMark(size: 46)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(model.mode.title).font(.headline)
-                                Text("What works on this iPhone").font(.footnote).foregroundStyle(.secondary)
+                                Text("What works on this iPhone").font(.footnote).foregroundStyle(Theme.subtle)
                             }
                         }
                     }
@@ -51,9 +51,9 @@ struct SettingsHome: View {
                     Button { Task { await model.removeSampleData(); await load() } } label: { Label("Remove made-up messages", systemImage: "sparkles.slash") }
                     Button(role: .destructive) { confirmErase = true } label: { Label("Erase everything in MsgIQ", systemImage: "trash") }
                 } header: {
-                    Text("Data")
+                    Text("Data").foregroundStyle(Theme.subtle)
                 } footer: {
-                    Text("Made-up messages are invented by the app so you can try it. They contain no real person's details.")
+                    Text("Made-up messages are invented by the app so you can try it. They contain no real person's details.").foregroundStyle(Theme.subtle)
                 }
                 Section {
                     NavigationLink { AboutView() } label: { Label("About MsgIQ", systemImage: "info.circle") }
@@ -105,17 +105,17 @@ struct CapabilityView: View {
                      ? "MsgIQ is this iPhone's carrier messaging app."
                      : "Texts stay in Apple's Messages app. MsgIQ organises what you bring in, sorts unknown senders through its SMS filter, and sends through Apple's message sheet.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.subtle)
             } footer: {
-                Text("\"Supported and tested\" means covered by MsgIQ's automated tests. \"Pending physical-device testing\" means built, but not yet checked on a real iPhone. Full Carrier Messaging has never been run: it needs an entitlement from Apple and an EU account and device.")
+                Text("\"Supported and tested\" means covered by MsgIQ's automated tests. \"Pending physical-device testing\" means built, but not yet checked on a real iPhone. Full Carrier Messaging has never been run: it needs an entitlement from Apple and an EU account and device.").foregroundStyle(Theme.subtle)
             }
-            Section("Features") {
+            Section(header: SectionHeaderText("Features")) {
                 ForEach(CapabilityMatrix.rows) { row in
                     let status = model.mode == .fullCarrier ? row.fullCarrier : row.smartAssistant
                     VStack(alignment: .leading, spacing: 4) {
                         Text(row.name).font(.subheadline.weight(.medium))
                         Text(status.rawValue).font(.caption.weight(.semibold)).foregroundStyle(tint(status))
-                        if !row.note.isEmpty { Text(row.note).font(.caption).foregroundStyle(.secondary) }
+                        if !row.note.isEmpty { Text(row.note).font(.caption).foregroundStyle(Theme.subtle) }
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -137,9 +137,9 @@ struct GeneralSettings: View {
             Section {
                 TextField("Signature", text: $settings.signature, axis: .vertical).lineLimit(1...3)
             } header: {
-                Text("Signature")
+                Text("Signature").foregroundStyle(Theme.subtle)
             } footer: {
-                Text("Added to the end of messages you write, if you leave the switch on while writing.")
+                Text("Added to the end of messages you write, if you leave the switch on while writing.").foregroundStyle(Theme.subtle)
             }
             Section {
                 Picker("Default folder", selection: $settings.defaultFolder) {
@@ -169,7 +169,7 @@ struct GeneralSettings: View {
                 }
                 Button("Restore the standard replies") { settings.quickReplies = QuickReplies.defaults }
             } header: {
-                Text("Quick replies")
+                Text("Quick replies").foregroundStyle(Theme.subtle)
             }
             Section {
                 Toggle("Use Apple Intelligence for summaries", isOn: $settings.useAppleIntelligence)
@@ -195,7 +195,7 @@ struct LanguageSettings: View {
                 row("system", "Same as iPhone")
                 ForEach(Strings.supported, id: \.code) { row($0.code, $0.name) }
             } footer: {
-                Text("This changes MsgIQ's main menus and labels. Some detailed screens stay in English for now. The Gujarati, Tamil and Telugu wording has not yet been reviewed by a native speaker. To translate a message, touch and hold it and choose Translate: that uses Apple's on-device translation.")
+                Text("This changes MsgIQ's main menus and labels. Some detailed screens stay in English for now. The Gujarati, Tamil and Telugu wording has not yet been reviewed by a native speaker. To translate a message, touch and hold it and choose Translate: that uses Apple's on-device translation.").foregroundStyle(Theme.subtle)
             }
         }
         .navigationTitle(L("Language"))
@@ -227,7 +227,7 @@ struct SwipeSettings: View {
                     ForEach(SwipeAction.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                 }
             } footer: {
-                Text("Applies to conversations in the Messages tab.")
+                Text("Applies to conversations in the Messages tab.").foregroundStyle(Theme.subtle)
             }
         }
         .navigationTitle("Swipe actions")
@@ -262,7 +262,7 @@ struct NotificationSettings: View {
                 }
                 Toggle("Messages to send later", isOn: $settings.notifyScheduled)
             } footer: {
-                Text("MsgIQ cannot notify you about new texts in Smart Assistant mode, because iOS delivers those to Apple's Messages app. Its notifications are for reminders it has found and messages you asked to be reminded to send.")
+                Text("MsgIQ cannot notify you about new texts in Smart Assistant mode, because iOS delivers those to Apple's Messages app. Its notifications are for reminders it has found and messages you asked to be reminded to send.").foregroundStyle(Theme.subtle)
             }
         }
         .navigationTitle(L("Notifications"))
@@ -320,16 +320,16 @@ struct RuleSettings: View {
                 retentionPicker("Delete older promotions", $settings.retention.promotionDays)
                 retentionPicker("Delete older blocked messages", $settings.retention.blockedDays)
             } header: {
-                Text("Clean-up")
+                Text("Clean-up").foregroundStyle(Theme.subtle)
             } footer: {
-                Text("Clean-up runs when you open MsgIQ. Starred messages are never deleted by it.")
+                Text("Clean-up runs when you open MsgIQ. Starred messages are never deleted by it.").foregroundStyle(Theme.subtle)
             }
             Section {
                 ForEach(settings.rules) { rule in
                     Button { editing = rule } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(describe(rule)).foregroundStyle(.primary)
-                            Text(actionTitle(rule.action) + (rule.isEnabled ? "" : " (off)")).font(.footnote).foregroundStyle(.secondary)
+                            Text(actionTitle(rule.action) + (rule.isEnabled ? "" : " (off)")).font(.footnote).foregroundStyle(Theme.subtle)
                         }
                     }
                 }
@@ -338,9 +338,9 @@ struct RuleSettings: View {
                 Button { editing = UserRule(field: .sender, match: .contains, pattern: "", action: .promotion) } label: { Label("Add a rule", systemImage: "plus") }
                     .accessibilityIdentifier("add-rule")
             } header: {
-                Text("Your rules")
+                Text("Your rules").foregroundStyle(Theme.subtle)
             } footer: {
-                Text("Rules are checked from the top, before MsgIQ's own sorting. They apply to new messages you add, and the SMS filter follows them too.")
+                Text("Rules are checked from the top, before MsgIQ's own sorting. They apply to new messages you add, and the SMS filter follows them too.").foregroundStyle(Theme.subtle)
             }
             if !settings.learnedSenders.isEmpty {
                 Section {
@@ -352,7 +352,7 @@ struct RuleSettings: View {
                         for i in offsets { settings.learnedSenders[keys[i]] = nil }
                     }
                 } header: {
-                    Text("Senders you have re-filed")
+                    Text("Senders you have re-filed").foregroundStyle(Theme.subtle)
                 }
             }
         }
@@ -380,7 +380,7 @@ struct RuleEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("When") {
+                Section(header: SectionHeaderText("When")) {
                     Picker("Look at", selection: $rule.field) {
                         Text("Sender").tag(UserRule.Field.sender)
                         Text("Message text").tag(UserRule.Field.body)
@@ -397,7 +397,7 @@ struct RuleEditor: View {
                         .accessibilityIdentifier("rule-pattern")
                     if let patternProblem { Text(patternProblem).font(.footnote).foregroundStyle(Theme.danger) }
                 }
-                Section("Then") {
+                Section(header: SectionHeaderText("Then")) {
                     Picker("Do this", selection: $rule.action) {
                         Text("File under Personal").tag(UserRule.Action.personal)
                         Text("File under Transactions").tag(UserRule.Action.transaction)
@@ -447,11 +447,11 @@ struct PrivacySettings: View {
                 }))
                 Toggle("Show balances", isOn: $settings.showBalance)
             } header: {
-                Text("Finance")
+                Text("Finance").foregroundStyle(Theme.subtle)
             } footer: {
-                Text("Private conversations always need \(Biometrics.kindName). When Finance is locked, the spending widget hides amounts.")
+                Text("Private conversations always need \(Biometrics.kindName). When Finance is locked, the spending widget hides amounts.").foregroundStyle(Theme.subtle)
             }
-            Section("How MsgIQ handles your data") {
+            Section(header: SectionHeaderText("How MsgIQ handles your data")) {
                 Label("Messages are stored only in MsgIQ's private space on this iPhone, protected by iOS file encryption while the phone is locked.", systemImage: "iphone")
                 Label("MsgIQ has no server and no account. It does not upload messages, and it contains no advertising or analytics code.", systemImage: "icloud.slash")
                 Label("Sorting, scam checks, summaries and translation all run on the device.", systemImage: "cpu")
@@ -486,7 +486,7 @@ struct BackupSettings: View {
                 if let last = settings.lastBackup {
                     LabeledContent("Last backup made", value: settings.fullDate(last))
                 } else {
-                    Text("No backup made yet").foregroundStyle(.secondary)
+                    Text("No backup made yet").foregroundStyle(Theme.subtle)
                 }
             }
             Section {
@@ -512,9 +512,9 @@ struct BackupSettings: View {
                 .disabled(!ready || working)
                 .accessibilityIdentifier("backup-make")
             } header: {
-                Text("Back up")
+                Text("Back up").foregroundStyle(Theme.subtle)
             } footer: {
-                Text("The backup holds your messages, reminders and rules, encrypted with AES-256 using this passphrase. Save it to iCloud Drive or anywhere in Files. Without the passphrase nobody can open it, including you: MsgIQ cannot recover it.")
+                Text("The backup holds your messages, reminders and rules, encrypted with AES-256 using this passphrase. Save it to iCloud Drive or anywhere in Files. Without the passphrase nobody can open it, including you: MsgIQ cannot recover it.").foregroundStyle(Theme.subtle)
             }
             if let problem {
                 Section { Label(problem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.danger) }
@@ -522,7 +522,7 @@ struct BackupSettings: View {
             Section {
                 Button { showRestore = true } label: { Label("Restore from a backup file", systemImage: "arrow.counterclockwise") }
             } footer: {
-                Text("Restoring adds the backup's messages to what is already here. Nothing is removed, and duplicates are skipped.")
+                Text("Restoring adds the backup's messages to what is already here. Nothing is removed, and duplicates are skipped.").foregroundStyle(Theme.subtle)
             }
         }
         .navigationTitle("Backup and restore")
@@ -561,8 +561,8 @@ struct AboutView: View {
                 VStack(spacing: 10) {
                     BrandMark(size: 84)
                     Text("MsgIQ").font(.title2.weight(.bold))
-                    Text(L("Smart Messages. Simplified Life.")).font(.subheadline).foregroundStyle(.secondary)
-                    Text("Version \(version)").font(.footnote).foregroundStyle(.secondary)
+                    Text(L("Smart Messages. Simplified Life.")).font(.subheadline).foregroundStyle(Theme.subtle)
+                    Text("Version \(version)").font(.footnote).foregroundStyle(Theme.subtle)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)

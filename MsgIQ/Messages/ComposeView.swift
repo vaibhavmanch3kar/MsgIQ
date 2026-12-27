@@ -59,7 +59,7 @@ struct ComposeView: View {
                             .accessibilityLabel("Choose from contacts")
                     }
                 } header: {
-                    Text("To")
+                    Text("To").foregroundStyle(Theme.subtle)
                 } footer: {
                     if numbers.count > 1 { Text("\(numbers.count) recipients. The message goes to each of them as your iPhone's group setting decides.") }
                 }
@@ -87,7 +87,7 @@ struct ComposeView: View {
                         Toggle("Add my signature", isOn: $addSignature)
                     }
                 } header: {
-                    Text("Message")
+                    Text("Message").foregroundStyle(Theme.subtle)
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         if parts.count > 0 { Text("About \(parts.count) SMS part\(parts.count == 1 ? "" : "s"), \(parts.left) characters left in this part.") }
@@ -105,10 +105,10 @@ struct ComposeView: View {
                         }
                     }
                 } footer: {
-                    Text("Photos are sent as MMS or iMessage by your iPhone, if your plan allows it.")
+                    Text("Photos are sent as MMS or iMessage by your iPhone, if your plan allows it.").foregroundStyle(Theme.subtle)
                 }
                 if lines.count > 1 {
-                    Section("Send from") {
+                    Section(header: SectionHeaderText("Send from")) {
                         Picker("Line", selection: $line) {
                             ForEach(lines) { Text($0.label).tag($0.id) }
                         }
@@ -183,7 +183,7 @@ struct ComposeView: View {
                 DatePicker("Remind me at", selection: $sendAt, in: Date().addingTimeInterval(60)..., displayedComponents: [.date, .hourAndMinute])
                 Text("At that time MsgIQ sends you a notification. Tapping it opens this message, ready to send.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.subtle)
             }
             .navigationTitle("Send later")
             .navigationBarTitleDisplayMode(.inline)
