@@ -87,7 +87,7 @@ jobs:
           for runtime in sorted(data, reverse=True):
               if 'iOS' not in runtime:
                   continue
-              phones = [d for d in data[runtime] if d['name'].startswith('iPhone')]
+              phones = [d for d in data[runtime] if d['name'].startswith('iPhone') and not any(w in d['name'] for w in ('Duo', 'Fold'))]
               if phones:
                   print('Runtime:', runtime)
                   break
