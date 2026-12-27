@@ -4,7 +4,16 @@
 
 Nothing has been published. No build has been installed on an iPhone.
 
-### Build 10, in TestFlight (27 December 2026)
+### Build 14, in TestFlight (27 December 2026)
+
+- The app is signed with Apple's Default Carrier Messaging App entitlement. Apple offers the choice only to people with an EU account on a device in the EU; it has not been tried on such a device.
+- Settings has a "Default messaging app" row that opens the Default Apps page of the Settings app.
+
+### Build 11 (27 December 2026)
+
+- The app no longer says a message can be shared into it from Apple's Messages.
+
+### Build 10 (27 December 2026)
 
 - Built with Xcode 27.2 and the iOS 27 SDK.
 - An import no longer waits for widgets, notifications and search, which left the screen stuck on iOS 27.

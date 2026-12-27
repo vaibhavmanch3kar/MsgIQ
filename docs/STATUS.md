@@ -22,8 +22,11 @@ Every build and test below ran on a GitHub-hosted Mac (Xcode 27.2 since 27 Decem
 | Upload | 0f03729 | 52032169093, 52033845919, 52035576794 | Never ran: no Mac runner, three times |
 | Upload | 0f03729 | 52037286744 | **Build 1.0.0 (9) accepted by TestFlight** (status Complete, in the internal group "Owner"). Tag `testflight-9` |
 | First run with Xcode 27.2 and iOS 27.2 | 37b52c1 | 52060395683 | All passed except the onboarding test: after the 300 sample messages were saved the page did not move on (KNOWN_ISSUES 14) |
-| Import no longer waits for widgets and notifications | 5570dc4 | 52070109969 | Build, engine, database, large datasets, all UI tests and the small-iPhone layout passed on iOS 27.2; large-iPhone layout and archive not finished when this was written |
+| Import no longer waits for widgets and notifications | 5570dc4 | 52070109969 | Build, engine, database, large datasets, all UI tests and the small-iPhone layout passed on iOS 27.2; the large-iPhone layout and the archive passed too |
 | Upload | 5570dc4 | 52073485196 | **Build 1.0.0 (10) accepted by TestFlight**, built with Xcode 27.2 and the iOS 27 SDK. Tag `testflight-10` |
+| Wording fix, upload | 6b6a50b | 52082566776 | **Build 1.0.0 (11) accepted by TestFlight**. Tag `testflight-11`. The owner reported it works as expected on an iPhone; no checks were recorded |
+| Carrier messaging entitlement and the Default messaging app row | c672a11 | 52085540475 | Build, all tests, both layout runs and the archive passed on iOS 27.2 |
+| Upload | c672a11 | 52085776110 | **Build 1.0.0 (14) accepted by TestFlight**, signed with the Default Carrier Messaging App entitlement (app only). Tag `testflight-14`. Builds 12 and 13 were signed without upload |
 
 Two faults were found by running, not by reading:
 
@@ -40,7 +43,7 @@ Two faults were found by running, not by reading:
 | Layout test on a standard, a small and a large iPhone | Passed in simulators |
 | Accessibility audit | Ran; 22 remarks left of 57 (KNOWN_ISSUES 13) |
 | Signed build, shared space kept by app, filter and widgets | Yes |
-| In TestFlight | Build 1.0.0 (10), 27 December 2026, accepted by Apple, iOS 27 SDK. The owner installed build 9 on an iPhone the same day (screenshots of onboarding and the import screen); no checks were recorded |
+| In TestFlight | Build 1.0.0 (14), 27 December 2026, accepted by Apple, iOS 27 SDK. The owner reported that builds 9 and 11 work as expected on an iPhone; no checks were recorded. Carrier messaging has not run on any device |
 | A person tapping through the app | **Not done** |
 | Physical iPhone | **Not done** |
 | Signed build, TestFlight | **Not done**; needs the owner's Apple details |

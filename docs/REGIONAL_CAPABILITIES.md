@@ -21,12 +21,16 @@ rules; check before each release.
 - Decides the mode when it starts and whenever it returns to the foreground.
 - In India: Smart Assistant mode. MsgIQ says so in onboarding and in Settings,
   "What works on this iPhone".
-- Never declares the carrier messaging entitlement unless Apple has granted
-  it. CI fails if it appears in the project.
+- Declares the carrier messaging entitlement for the app only. CI fails if
+  the SMS filter or the widgets carry it.
 - Makes no attempt to get around regional checks.
 
 ## Getting Full Carrier Messaging
 
-Request the entitlement from Apple, add it to `project.yml`, and test on an EU
-device with an EU Apple account. Until that has been done, every row for that
-mode is "Entitlement-restricted" or "pending physical-device testing".
+Done on 27 December 2026: the Default Carrier Messaging App capability is an
+ordinary checkbox on the app identifier (no request form), and the app is
+signed with `com.apple.developer.carrier-messaging-app` from build 14.
+Still open: a test on an EU device with an EU Apple account. Apple's guide
+also mentions an Apple-provided provisioning profile for testing in other
+regions; how to obtain it is not known. Until one of these has been done,
+every row for that mode is "pending physical-device testing".
