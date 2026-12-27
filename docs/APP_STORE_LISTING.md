@@ -64,3 +64,17 @@ Primary: Productivity. Secondary: Utilities.
 - Contact name, phone and email for App Review.
 - Copyright line.
 - Screenshots from the current build (the ones in `AppStoreScreenshots/` predate the colour changes).
+
+## Entered in App Store Connect on 27 December 2026 (version 1.0, build 15)
+
+Nothing has been submitted for review yet.
+
+- Subtitle: "Smart Messages. Simpler Life." (the longer line is 32 characters; the limit is 30).
+- Categories: Productivity, then Utilities. Content rights: no third-party content.
+- Age rating: 4+ in 172 regions (Brazil A12, Korea ALL, Vietnam 00+). Every answer was "no" or "none" except "Messaging and Chat: yes", because the app can open a new text to another person.
+- Privacy policy: https://vaibhavmanchekar.com/msgiq/privacy. Data collection answer: none collected.
+- Support: https://vaibhavmanchekar.com/msgiq/support.
+- Price: free. Availability: 147 of 175 regions. Left out: the 27 EU member states (the carrier messaging entitlement is declared but that mode has never run on a device) and China mainland (Apple asks for a Security Assessment and an AI content filing there).
+- Screenshots: the seven 1206 x 2622 pictures from CI run 52090435355, now in `AppStoreScreenshots/iphone-6.3-inch/`. The 6.9-inch and 6.1-inch folders were refreshed from the same run.
+- Release: manual. Sign-in required: no. Review notes entered.
+- Still empty: the App Review contact (name, phone, email), which the account owner types in.
