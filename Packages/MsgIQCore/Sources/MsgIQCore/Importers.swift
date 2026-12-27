@@ -85,7 +85,10 @@ public enum MessageImporter {
 
     static let senderColumns = ["sender", "from", "address", "number", "phone", "contact", "name", "sender id", "senderid"]
     static let bodyColumns = ["body", "message", "text", "content", "sms", "msg"]
-    static let dateColumns = ["date", "time", "timestamp", "datetime", "received", "date/time", "sent"]
+    static let dateColumns = ["date", "time", "timestamp", "datetime", "received", "date/time", "sent", "message date"]
+    /// Desktop exports of an iPhone backup leave the sender empty on the
+    /// user's own messages and name the conversation in a column like this.
+    static let chatColumns = ["chat session", "chat", "conversation"]
     static let typeColumns = ["type", "direction", "folder"]
 
     static func parseCSV(_ text: String, now: Date) -> Result? {
@@ -97,6 +100,7 @@ public enum MessageImporter {
         let senderIndex = header.firstIndex(where: { senderColumns.contains($0) })
         let dateIndex = header.firstIndex(where: { dateColumns.contains($0) })
         let typeIndex = header.firstIndex(where: { typeColumns.contains($0) })
+        let chatIndex = header.firstIndex(where: { chatColumns.contains($0) })
         let formatters = makeFormatters()
         var out: [IncomingMessage] = []
         var skipped = 0
@@ -104,7 +108,8 @@ public enum MessageImporter {
             guard bodyIndex < row.count else { skipped += 1; continue }
             let body = row[bodyIndex].trimmingCharacters(in: .whitespacesAndNewlines)
             guard !body.isEmpty else { skipped += 1; continue }
-            let sender = senderIndex.flatMap { $0 < row.count ? row[$0].trimmingCharacters(in: .whitespaces) : nil } ?? ""
+            var sender = senderIndex.flatMap { $0 < row.count ? row[$0].trimmingCharacters(in: .whitespaces) : nil } ?? ""
+            if sender.isEmpty, let c = chatIndex, c < row.count { sender = row[c].trimmingCharacters(in: .whitespaces) }
             let date = dateIndex.flatMap { $0 < row.count ? parseDate(row[$0], formatters: formatters) : nil } ?? now
             var direction = MessageDirection.incoming
             if let t = typeIndex, t < row.count {

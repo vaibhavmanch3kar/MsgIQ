@@ -342,6 +342,18 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(r.messages[1].sender, "+919000012345")
     }
 
+    func testCSVImportFromAnIPhoneBackupExport() {
+        let csv = "Chat Session,Message Date,Delivered Date,Read Date,Edited Date,Service,Type,Sender ID,Sender Name,Status,Replying to,Subject,Text,Attachment,Attachment type\nVM-HDFCBK-S,2026-12-01 10:00:00,,,,SMS,Incoming,VM-HDFCBK-S,,Read,,,Rs.100.00 debited from A/c XX1,,\n+919000012345,2026-12-02 11:30:00,,,,SMS,Outgoing,,,Sent,,,On my way,,\n"
+        let r = MessageImporter.parse(text: csv, now: now)
+        XCTAssertEqual(r.format, .csv)
+        XCTAssertEqual(r.messages.count, 2)
+        guard r.messages.count == 2 else { return }
+        XCTAssertEqual(r.messages[0].sender, "VM-HDFCBK-S")
+        XCTAssertNotEqual(r.messages[0].date, now, "The message date column must be read")
+        XCTAssertEqual(r.messages[1].sender, "+919000012345", "An outgoing row takes the conversation as its sender")
+        XCTAssertEqual(r.messages[1].direction, .outgoing)
+    }
+
     func testSMSBackupXMLImport() {
         let xml = """
         <?xml version='1.0' encoding='UTF-8'?><smses count="2">
