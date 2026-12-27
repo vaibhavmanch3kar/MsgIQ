@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -54,7 +54,12 @@ jobs:
 
       - name: Use the newest released Xcode on this machine
         run: |
-          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          # Betas and release candidates are skipped, also when a plain
+          # version name is only a link to one.
+          newest=$(for x in /Applications/Xcode_*.app; do
+            real=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$x")
+            echo "$x $real" | grep -qiE 'beta|candidate' || echo "$x"
+          done | sort -V | tail -1)
           if [ -n "$newest" ]; then sudo xcode-select -s "$newest"; fi
           xcodebuild -version
 

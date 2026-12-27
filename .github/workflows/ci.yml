@@ -24,8 +24,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-26
-    timeout-minutes: 90
+    runs-on: xcode-27
+    timeout-minutes: 120
     steps:
       # v4, pinned to the commit so a moved tag cannot change what runs.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -55,7 +55,12 @@ jobs:
 
       - name: Use the newest released Xcode on this machine
         run: |
-          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          # Betas and release candidates are skipped, also when a plain
+          # version name is only a link to one.
+          newest=$(for x in /Applications/Xcode_*.app; do
+            real=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$x")
+            echo "$x $real" | grep -qiE 'beta|candidate' || echo "$x"
+          done | sort -V | tail -1)
           if [ -n "$newest" ]; then sudo xcode-select -s "$newest"; fi
           xcodebuild -version
           swift --version
@@ -97,7 +102,7 @@ jobs:
           large = pick(['Pro Max', 'Plus'])
           small = pick(['iPhone SE', 'mini', '16e', '17e'])
           plain = [d for d in phones if d not in (large, small)
-                   and not any(w in d['name'] for w in ('Pro', 'Plus', 'SE', 'mini', 'Air'))]
+                   and not any(w in d['name'] for w in ('Pro', 'Plus', 'SE', 'mini', 'Air', 'Duo', 'Fold'))]
           standard = plain[0] if plain else next(d for d in phones if d not in (large, small))
           out = open(os.environ['GITHUB_OUTPUT'], 'a')
           for key, device in (('standard', standard), ('small', small), ('large', large)):
@@ -181,7 +186,7 @@ jobs:
 
       - name: Layout tests on the small iPhone (${{ steps.sim.outputs.small_name }})
         if: (success() || failure()) && steps.build.outcome == 'success' && steps.sim.outputs.small != ''
-        timeout-minutes: 20
+        timeout-minutes: 40
         run: |
           set -o pipefail
           SIM="${{ steps.sim.outputs.small }}"
@@ -201,7 +206,7 @@ jobs:
 
       - name: Layout tests on the large iPhone (${{ steps.sim.outputs.large_name }})
         if: (success() || failure()) && steps.build.outcome == 'success' && steps.sim.outputs.large != ''
-        timeout-minutes: 20
+        timeout-minutes: 40
         run: |
           set -o pipefail
           SIM="${{ steps.sim.outputs.large }}"
