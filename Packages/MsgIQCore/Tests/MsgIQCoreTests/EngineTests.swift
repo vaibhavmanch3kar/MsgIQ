@@ -515,4 +515,23 @@ final class EngineTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Double(scamsCaught) / Double(max(1, scams)), 0.95)
         XCTAssertLessThanOrEqual(Double(falseAlarms) / Double(data.count), 0.01)
     }
+
+    // MARK: Found on a tester's iPhone, 27 December 2026
+
+    func testFeedbackRequestIsNotATransaction() {
+        let body = "Hey CUSTOMER NAME,\nPlease tell us about your experience of using Native Water Purifier.\nClick here - https://b.example.in/ABCDEF/hx8yz5\nRegards\nTeam NATIVE, Urban Company"
+        XCTAssertEqual(analyze("URBNCP", body).category, .promotion)
+        XCTAssertEqual(analyze("VM-URBNCP-S", body).category, .promotion)
+    }
+
+    func testFeedbackWordingDoesNotMoveARealPayment() {
+        let a = analyze("VM-HDFCBK-S", "Rs.450.00 debited from A/c XX1234 on 20-12-26 to SWIGGY. Share your feedback at hdfcbank.com. Avl Bal Rs.12,000.00")
+        XCTAssertEqual(a.category, .transaction)
+    }
+
+    func testSampleDeliverySenderMatchesItsText() {
+        for m in SyntheticDataset.generate(count: 2_000, seed: 7) where m.message.body.contains("Flipkart order") {
+            XCTAssertTrue(m.message.sender.contains("FLPKRT"), m.message.sender)
+        }
+    }
 }

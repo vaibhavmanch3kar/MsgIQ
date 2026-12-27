@@ -246,7 +246,7 @@ struct AccountRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(account.title).font(.body.weight(.medium))
-                Text("\(account.transactionCount) payments, last on \(settings.fullDate(account.lastActivity, withTime: false))").font(.footnote).foregroundStyle(Theme.subtle)
+                Text("\(account.transactionCount) \(account.transactionCount == 1 ? "payment" : "payments"), last on \(settings.fullDate(account.lastActivity, withTime: false))").font(.footnote).foregroundStyle(Theme.subtle)
             }
             Spacer(minLength: 4)
             if let balance = account.lastReportedBalance {

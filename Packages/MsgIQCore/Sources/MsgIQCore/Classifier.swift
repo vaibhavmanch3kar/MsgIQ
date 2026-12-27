@@ -24,6 +24,9 @@ public enum Classifier {
         public var blocked: Bool
     }
 
+    static let feedbackAsks = ["tell us about your experience", "share your experience", "rate your experience", "how was your experience",
+                               "share your feedback", "give your feedback", "your feedback", " rate us", "take a short survey", "take the survey"]
+
     public static func classify(sender: SenderInfo, body: String, lower: String, otp: OTPResult?, transaction: TransactionInfo?,
                                 reminder: ReminderCandidate?, delivery: DeliveryInfo?, offer: OfferInfo?, fraud: FraudAssessment,
                                 context: AnalysisContext) -> Verdict {
@@ -103,6 +106,12 @@ public enum Classifier {
             reasons.append("Uses promotional wording.")
         }
         if offer?.code != nil { promotion += 1.5 }
+        if transaction == nil, reminder == nil, delivery == nil, otp == nil,
+           sender.kind != .phoneNumber, feedbackAsks.contains(where: { lower.contains($0) }) {
+            // A request to rate or review a service is marketing, not a record of anything.
+            promotion += 3.5
+            reasons.append("Asks for feedback or a rating.")
+        }
         var serviceHits = 0
         for w in serviceWords where lower.contains(w) { serviceHits += 1 }
         if serviceHits > 0, sender.kind != .phoneNumber || serviceHits >= 2 {

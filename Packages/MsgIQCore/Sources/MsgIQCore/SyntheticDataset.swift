@@ -139,7 +139,10 @@ public enum SyntheticDataset {
                     "Shipped: Your Flipkart order of boAt Earphones will be delivered by \(dMon(future)). Track: https://www.flipkart.com/track",
                     "Delhivery: Your shipment AWB \(digits(13)) has been delivered. Thank you.",
                 ])
-                m = LabeledMessage(message: IncomingMessage(sender: header(pick(["AMAZON", "FLPKRT", "DELHVY"]), "S"), body: body, date: date), category: .transaction, isScam: false, amount: nil, otp: nil, reminder: nil)
+                // One draw is still taken here so every later message in the set stays the same as before.
+                _ = pick(["AMAZON", "FLPKRT", "DELHVY"])
+                let deliverySender = body.contains("Amazon") ? "AMAZON" : body.contains("Flipkart") ? "FLPKRT" : "DELHVY"
+                m = LabeledMessage(message: IncomingMessage(sender: header(deliverySender, "S"), body: body, date: date), category: .transaction, isScam: false, amount: nil, otp: nil, reminder: nil)
             case 90..<93: // doctor / school
                 let school = number(0, 1) == 0
                 let body = school
