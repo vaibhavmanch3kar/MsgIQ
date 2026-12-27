@@ -35,7 +35,7 @@ struct AddMessageIntent: AppIntent {
 /// "Check a message for scams": analyses the text and saves nothing.
 struct CheckMessageIntent: AppIntent {
     static var title: LocalizedStringResource = "Check a message for scam signs"
-    static var description = IntentDescription("Looks for scam warning signs in a message. The text is checked on this iPhone and is not saved.")
+    static var description = IntentDescription("Looks for scam warning signs in a message. The text is checked on this device and is not saved.")
     static var openAppWhenRun = false
 
     @Parameter(title: "Message text", inputOptions: String.IntentInputOptions(multiline: true))
