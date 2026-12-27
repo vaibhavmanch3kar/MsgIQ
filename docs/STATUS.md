@@ -4,7 +4,7 @@ Last updated 27 December 2026.
 
 ## Validation so far
 
-Every build and test below ran on a GitHub-hosted Mac (Xcode 26.6) in iPhone simulators, except the engine tests, which also run in WSL on the owner's PC. **Nothing has run on a physical iPhone, and no person has used the app.** The app is launched and driven by automated UI tests, and I have looked at the screenshots they take.
+Every build and test below ran on a GitHub-hosted Mac (Xcode 27.2 since 27 December 2026, Xcode 26.6 before) in iPhone simulators, except the engine tests, which also run in WSL on the owner's PC. **Nothing has run on a physical iPhone, and no person has used the app.** The app is launched and driven by automated UI tests, and I have looked at the screenshots they take.
 
 | Step | Commit | Run | Result |
 |---|---|---|---|
@@ -21,6 +21,9 @@ Every build and test below ran on a GitHub-hosted Mac (Xcode 26.6) in iPhone sim
 | Accessibility changes | 41392c9 | 52031795582 | Audit remarks down from 57 to 22. Everything passed except the large-iPhone layout step, where the test never started before the 20-minute limit (the simulator, not the app) |
 | Upload | 0f03729 | 52032169093, 52033845919, 52035576794 | Never ran: no Mac runner, three times |
 | Upload | 0f03729 | 52037286744 | **Build 1.0.0 (9) accepted by TestFlight** (status Complete, in the internal group "Owner"). Tag `testflight-9` |
+| First run with Xcode 27.2 and iOS 27.2 | 37b52c1 | 52060395683 | All passed except the onboarding test: after the 300 sample messages were saved the page did not move on (KNOWN_ISSUES 14) |
+| Import no longer waits for widgets and notifications | 5570dc4 | 52070109969 | Build, engine, database, large datasets, all UI tests and the small-iPhone layout passed on iOS 27.2; large-iPhone layout and archive not finished when this was written |
+| Upload | 5570dc4 | 52073485196 | **Build 1.0.0 (10) accepted by TestFlight**, built with Xcode 27.2 and the iOS 27 SDK. Tag `testflight-10` |
 
 Two faults were found by running, not by reading:
 
@@ -37,7 +40,7 @@ Two faults were found by running, not by reading:
 | Layout test on a standard, a small and a large iPhone | Passed in simulators |
 | Accessibility audit | Ran; 22 remarks left of 57 (KNOWN_ISSUES 13) |
 | Signed build, shared space kept by app, filter and widgets | Yes |
-| In TestFlight | Build 1.0.0 (9), 27 December 2026, accepted by Apple; not yet installed on an iPhone |
+| In TestFlight | Build 1.0.0 (10), 27 December 2026, accepted by Apple, iOS 27 SDK. The owner installed build 9 on an iPhone the same day (screenshots of onboarding and the import screen); no checks were recorded |
 | A person tapping through the app | **Not done** |
 | Physical iPhone | **Not done** |
 | Signed build, TestFlight | **Not done**; needs the owner's Apple details |

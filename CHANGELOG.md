@@ -4,6 +4,12 @@
 
 Nothing has been published. No build has been installed on an iPhone.
 
+### Build 10, in TestFlight (27 December 2026)
+
+- Built with Xcode 27.2 and the iOS 27 SDK.
+- An import no longer waits for widgets, notifications and search, which left the screen stuck on iOS 27.
+- CSV exports of an iPhone backup import with their dates, and sent messages land in the right conversation.
+
 ### Build 9, in TestFlight (27 December 2026)
 
 - Text and symbol colours adapt to light and dark for a contrast of at least 4.5 to 1; stronger grey for secondary text, section headings and footers.
