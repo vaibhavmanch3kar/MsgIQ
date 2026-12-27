@@ -269,6 +269,16 @@ struct BrandMark: View {
     }
 }
 
+/// Opens Settings > Apps > Default Apps where iOS has that page (18.3 and
+/// later), and MsgIQ's own page in Settings on older versions.
+func openDefaultAppsSettings() {
+    if #available(iOS 18.3, *) {
+        openDestination(UIApplication.openDefaultApplicationsSettingsURLString)
+    } else {
+        openDestination(UIApplication.openSettingsURLString)
+    }
+}
+
 func openDestination(_ url: String) {
     guard let target = URL(string: url) else { return }
     UIApplication.shared.open(target)
